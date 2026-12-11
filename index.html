@@ -78,7 +78,7 @@ td.n{text-align:right}
     <div class="card hide" id="practice">
       <div class="row" style="justify-content:space-between"><b id="lTitle"></b><span class="mute" id="who"></span></div>
       <div class="prog" id="prog"></div>
-      <div class="mute">Câu <span id="num"></span>. Nghe trước, rồi bấm Đọc và đọc to theo. Đọc xong bấm Dừng.</div>
+      <div class="mute">Câu <span id="num"></span>. Nghe trước, rồi bấm Đọc và đọc to theo. Đọc hết câu rồi bấm Đọc xong để chấm.</div>
       <div class="sent" id="sent"></div>
       <div class="row">
         <button id="listen">▶ Nghe</button>
@@ -240,7 +240,7 @@ function show() {
   $('heard').textContent = b ? 'Em đọc: “' + b.heard + '”' : '';
   $('res').classList.toggle('hide', !b);
   if (b) { $('score').textContent = b.score; $('tip').textContent = tipFor(b); }
-  $('prev').disabled = cur === 0; $('next').textContent = cur === L.sentences.length - 1 ? 'Xong →' : 'Câu sau →';
+  $('prev').disabled = cur === 0; $('next').className = b ? 'pri' : ''; if (!listening) recUI('idle'); $('next').textContent = cur === L.sentences.length - 1 ? 'Xong →' : 'Câu sau →';
   summary();
 }
 function paint(s, ok) {
@@ -255,45 +255,77 @@ $('slow').onclick = () => say(L.sentences[cur], 0.65);
 $('prev').onclick = () => { stopRec(); if (cur > 0) { cur--; show(); } };
 $('next').onclick = () => { stopRec(); if (cur < L.sentences.length - 1) { cur++; show(); } else $('finish').scrollIntoView({ behavior: 'smooth' }); };
 
-function stopRec() { if (rec && listening) try { rec.abort(); } catch {} }
+// Ghi âm do học sinh điều khiển: chỉ chấm khi em bấm "Đọc xong". Nếu máy tự ngắt giữa chừng
+// (iPhone hay ngắt khi em ngừng để thở), trang tự nghe tiếp và nối chữ lại.
+let session = 0, acc = '', sess = '', wantStop = false, startedAt = 0, finished = false, stopTimer = null;
+const recUI = s => {
+  const b = $('recBtn');
+  if (s === 'listen') { b.className = 'rec'; b.textContent = '■ Đọc xong, chấm điểm'; b.disabled = false; }
+  else if (s === 'busy') { b.className = 'rec'; b.textContent = 'Đang chấm…'; b.disabled = true; }
+  else { b.className = 'pri'; b.textContent = best[cur] ? '● Đọc lại' : '● Đọc'; b.disabled = false; }
+};
+function stopRec() { // rời câu khi đang đọc: huỷ, không chấm
+  if (!listening) return;
+  session++; listening = false; clearTimeout(stopTimer);
+  try { rec && rec.abort(); } catch {}
+  recUI('idle');
+}
+function startSession(id) {
+  if (id !== session) return;
+  const r = new SR(); rec = r; r.lang = 'en-US'; r.interimResults = true; r.continuous = !ANDROID; sess = '';
+  r.onresult = e => {
+    if (id !== session) return;
+    sess = Array.from(e.results).map(x => x[0].transcript).join(' ');
+    const t = (acc + ' ' + sess).trim();
+    $('heard').textContent = t ? 'Em đọc: “' + t + '”' : 'Đang nghe… em cứ đọc hết câu rồi bấm Đọc xong.';
+  };
+  r.onerror = e => {
+    if (id !== session) return;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { session++; listening = false; recUI('idle'); $('heard').textContent = ''; toast(MIC_HELP); }
+  };
+  r.onend = () => {
+    if (id !== session) return;
+    acc = (acc + ' ' + sess).trim(); sess = '';
+    if (wantStop || Date.now() - startedAt > 180000) finish(id);
+    else setTimeout(() => { if (id === session && listening && !wantStop) { try { startSession(id); } catch { finish(id); } } }, 120);
+  };
+  r.start();
+}
+function finish(id) {
+  if (id !== session || finished) return;
+  finished = true; listening = false; clearTimeout(stopTimer);
+  const k = cur, target = L.sentences[k], heard = (acc + ' ' + sess).trim();
+  recUI('idle');
+  if (!heard) { $('heard').textContent = 'Chưa nghe được tiếng em. Em bấm Đọc và đọc to hơn nhé, hoặc chuyển sang câu sau.'; return; }
+  const top = { ...align(target, heard), heard };
+  if (!best[k] || top.score >= best[k].score) best[k] = top;
+  show(); paint(target, top.ok); $('heard').textContent = 'Em đọc: “' + heard + '”';
+  $('score').textContent = top.score; $('tip').textContent = tipFor(top); $('res').classList.remove('hide');
+  if (best[k] !== top) $('tip').textContent += ` (Điểm cao nhất của em ở câu này: ${best[k].score})`;
+}
 $('recBtn').onclick = () => {
-  if (!SR) return toast('Hãy mở bằng Chrome hoặc Safari để đọc');
-  if (listening) { rec.stop(); return; }
-  speechSynthesis?.cancel();
-  const target = L.sentences[cur], k = cur;
-  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = !ANDROID;
-  let finalAlts = null, interim = '';
-  rec.onstart = () => { listening = true; $('recBtn').className = 'rec'; $('recBtn').textContent = '■ Dừng'; $('heard').textContent = 'Đang nghe… em đọc to và rõ nhé.'; };
-  rec.onresult = e => {
-    const r = e.results[e.results.length - 1];
-    interim = Array.from(e.results).map(x => x[0].transcript).join(' ');
-    $('heard').textContent = 'Em đọc: “' + interim + '”';
-    if (r.isFinal) finalAlts = Array.from(r).map(x => Array.from(e.results).slice(0, -1).map(y => y[0].transcript).concat(x.transcript).join(' '));
-  };
-  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast(MIC_HELP); else if (e.error === 'no-speech') toast('Chưa nghe thấy gì, em đọc to hơn nhé'); };
-  rec.onend = () => {
-    listening = false; $('recBtn').className = 'pri'; $('recBtn').textContent = '● Đọc';
-    if (!finalAlts && interim.trim()) finalAlts = [interim];
-    if (!finalAlts || k !== cur) { if (k === cur && !best[k]) $('heard').textContent = ''; return; }
-    let top = null;
-    for (const h of finalAlts) { const a = align(target, h); if (!top || a.score > top.score) top = { ...a, heard: h.trim() }; }
-    last = top;
-    if (!best[k] || top.score >= best[k].score) best[k] = top;
-    show(); paint(target, top.ok); $('heard').textContent = 'Em đọc: “' + top.heard + '”';
-    $('score').textContent = top.score; $('tip').textContent = tipFor(top); $('res').classList.remove('hide');
-    if (best[k] !== top) $('tip').textContent += ` (Điểm cao nhất của em ở câu này: ${best[k].score})`;
-  };
-  try { rec.start(); } catch { toast('Không bật được micro, thử lại nhé'); }
+  if (!SR) return toast(INAPP ? MIC_HELP : 'Hãy mở bằng Chrome hoặc Safari để đọc');
+  if (listening) { // em bấm Đọc xong
+    const id = session; wantStop = true; recUI('busy');
+    try { rec.stop(); } catch { finish(id); }
+    stopTimer = setTimeout(() => finish(id), 1800); // phòng khi máy không báo kết thúc
+    return;
+  }
+  try { speechSynthesis.cancel(); } catch {}
+  const id = ++session; acc = ''; sess = ''; wantStop = false; finished = false; startedAt = Date.now(); listening = true;
+  recUI('listen'); $('heard').textContent = 'Đang nghe… em cứ đọc hết câu rồi bấm Đọc xong.';
+  try { startSession(id); } catch { session++; listening = false; recUI('idle'); toast('Không bật được micro, em thử lại nhé'); }
 };
 
 function summary() {
   const done = best.filter(Boolean), avg = done.length ? Math.round(done.reduce((s, b) => s + b.score, 0) / done.length) : 0;
-  $('sumTxt').textContent = done.length === best.length ? `Em đã đọc đủ ${best.length} câu, điểm trung bình ${avg}. Bài nộp sẽ lấy điểm cao nhất của mỗi câu.` : `Em đã đọc ${done.length}/${best.length} câu. Hãy đọc hết các câu rồi nộp bài nhé.`;
-  $('submit').disabled = done.length !== best.length;
+  $('sumTxt').textContent = done.length === best.length ? `Em đã đọc đủ ${best.length} câu, điểm trung bình ${avg}. Bài nộp sẽ lấy điểm cao nhất của mỗi câu.` : `Em đã đọc ${done.length}/${best.length} câu. Em có thể nộp luôn, câu chưa đọc sẽ tính 0 điểm, hoặc quay lại đọc thêm.`;
+  if (!$('submit').textContent.startsWith('Đã nộp')) { $('submit').disabled = !done.length; $('submit').textContent = 'Nộp bài cho cô'; }
 }
 $('submit').onclick = async () => {
   $('submit').disabled = true; $('submit').textContent = 'Đang nộp…';
-  const items = best.map((b, k) => ({ idx: k, sentence: L.sentences[k], heard: b.heard, score: b.score, wrong: words(L.sentences[k]).filter((_, i) => !b.ok[i]).join(', ') }));
+  stopRec();
+  const items = best.map((b, k) => b ? ({ idx: k, sentence: L.sentences[k], heard: b.heard, score: b.score, wrong: words(L.sentences[k]).filter((_, i) => !b.ok[i]).join(', ') }) : ({ idx: k, sentence: L.sentences[k], heard: '(chưa đọc)', score: 0, wrong: '' }));
   try {
     const d = await api.post({ action: 'submit', student: $('sname').value.trim(), lessonId: L.id, lesson: L.title, items });
     if (!d.ok) throw new Error(d.error);
