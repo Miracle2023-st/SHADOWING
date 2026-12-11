@@ -360,7 +360,7 @@ const BASE = location.origin + location.pathname;
 const levelsOf = ls_ => [...new Set(ls_.map(l => l.level || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
 async function login(lop, p) {
   $('pinMsg').textContent = 'Đang kiểm tra…';
-  try { const d = await api.get({ action: 'login', lop, pin: p }); if (!d.ok) { $('pinMsg').textContent = d.error || 'Sai mã lớp hoặc mã PIN'; return; } who = d; }
+  try { const d = await api.get({ action: 'login', lop, pin: p }); if (!d.ok) { $('pinMsg').textContent = d.error || 'Sai mã lớp hoặc mã PIN'; return; } if (!d.role) { $('pinMsg').textContent = 'Google Sheet vẫn đang chạy mã cũ. Hãy dán Code.gs mới và triển khai "Phiên bản mới".'; return; } who = d; }
   catch { $('pinMsg').textContent = 'Lỗi mạng'; return; }
   cred = { lop, pin: p }; try { sessionStorage.setItem('sh_cred', JSON.stringify(cred)); } catch {}
   $('pinMsg').textContent = '';
