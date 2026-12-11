@@ -249,7 +249,7 @@ async function loadLessons() {
     if (!d.lesson) throw new Error('Bài đọc này đã bị xoá, em báo cô nhé');
     lessons = [d.lesson]; L = null;
     $('ctx').textContent = `Lớp ${d.assignment.cls} · ${lvName(d.assignment.level)}`;
-    $('lessonSel').innerHTML = `<option value="${esc(d.lesson.id)}">${esc(d.lesson.title)} (${d.lesson.sentences.length} câu)</option>`; $('lessonSel').disabled = true;
+    $('lessonSel').innerHTML = `<option value="${esc(d.lesson.id)}">${esc(d.lesson.title)}</option>`; $('lessonSel').disabled = true;
     $('loadMsg').textContent = ''; $('startBtn').disabled = false;
   } catch (e) { $('loadMsg').textContent = 'Không mở được bài: ' + (e.message || 'kiểm tra mạng rồi tải lại trang'); }
 }
@@ -386,7 +386,7 @@ async function loadCreate() {
 function renderLv() {
   $('lvBtns').innerHTML = LEVELS.map(l => { const n = allLessons.filter(x => lvKey(x.level) === lvKey(l)).length; return `<button class="${lvKey(l) === lvKey(curLv) ? 'pri' : ''}" data-lv="${esc(l)}">${esc(l)} <span style="opacity:.7">(${n})</span></button>`; }).join('');
   const ls_ = allLessons.filter(x => lvKey(x.level) === lvKey(curLv));
-  $('cLesson').innerHTML = ls_.length ? ls_.map(l => `<option value="${esc(l.id)}">${esc(l.title)} (${l.sentences.length} câu)</option>`).join('') : '<option value="">Cấp độ này chưa có bài</option>';
+  $('cLesson').innerHTML = ls_.length ? ls_.map(l => `<option value="${esc(l.id)}">${esc(l.title)}</option>`).join('') : '<option value="">Cấp độ này chưa có bài</option>';
   preview();
 }
 function preview() { const l = allLessons.find(x => x.id === $('cLesson').value); $('cPreview').textContent = l ? l.sentences.slice(0, 2).join(' ') + (l.sentences.length > 2 ? ' …' : '') : ''; }
@@ -465,7 +465,7 @@ $('aPin').onkeydown = e => { if (e.key === 'Enter') $('aGo').click(); };
 $('aOut').onclick = () => { try { sessionStorage.removeItem('sh_apin'); } catch {} apin = ''; $('aPin').value = ''; $('aPanel').classList.add('hide'); $('aLogin').classList.remove('hide'); };
 function renderLessons() {
   const groups = [...LEVELS.map(l => [l, aData.lessons.filter(x => lvKey(x.level) === lvKey(l))]), ['', aData.lessons.filter(x => !LEVELS.some(l => lvKey(l) === lvKey(x.level)))]].filter(g => g[1].length);
-  $('lessonList').innerHTML = groups.length ? groups.map(([lv, ls_]) => `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? esc(lv) : 'Chưa chọn cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b><div class="mute">${l.sentences.length} câu</div></div><div class="row"><button data-ed="${esc(l.id)}">Sửa</button><button data-del="${esc(l.id)}">Xoá</button></div></div>`).join('')).join('') : '<p class="mute">Kho chưa có bài nào.</p>';
+  $('lessonList').innerHTML = groups.length ? groups.map(([lv, ls_]) => `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? esc(lv) : 'Chưa chọn cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b></div><div class="row"><button data-ed="${esc(l.id)}">Sửa</button><button data-del="${esc(l.id)}">Xoá</button></div></div>`).join('')).join('') : '<p class="mute">Kho chưa có bài nào.</p>';
 }
 function renderAssign() {
   const as = aData.assignments.slice().sort((a, b) => b.created.localeCompare(a.created));
