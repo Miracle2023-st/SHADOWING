@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luyện shadowing</title>
-<meta name="description" content="Nghe câu mẫu tiếng Anh, đọc theo, trang tự chấm từng từ và tô đỏ chỗ chưa đúng. Mỗi lớp có link riêng; cô xem điểm lớp mình theo từng bài đọc và từng ngày.">
+<meta name="description" content="Nghe câu mẫu tiếng Anh, đọc theo, trang tự chấm từng từ và tô đỏ chỗ chưa đúng. Cô chọn cấp độ và bài, tạo link riêng cho lớp; mỗi link xem điểm chỉ hiện điểm của đúng lần giao bài đó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -58,19 +58,19 @@ td.n{text-align:right}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Luyện shadowing</h1><nav class="row"><a href="#" id="toStudent">Học sinh</a><a href="#giaovien" id="toTeacher">Giáo viên</a></nav></div></header>
+<header><div class="top"><h1>Luyện shadowing</h1><nav class="row" id="nav"><a href="./">Giao bài</a><a href="./#quantri">Quản trị</a></nav></div></header>
 <main>
   <div id="inapp" class="note hide"><b>Em hãy mở trang này bằng Safari hoặc Chrome.</b> Trong Zalo, Messenger, Facebook… micro không hoạt động. Bấm nút <b>⋯</b> ở góc trên rồi chọn <b>Mở bằng trình duyệt</b>, hoặc sao chép link dán vào Safari/Chrome.<div class="row" style="margin-top:8px"><button id="copyLink">Sao chép link</button></div></div>
   <div id="nosr" class="note hide">Trình duyệt này chưa hỗ trợ nhận giọng nói. Em hãy mở link bằng <b>Google Chrome</b> (Android, máy tính) hoặc <b>Safari</b> (iPhone, iPad).</div>
 
   <!-- HỌC SINH -->
-  <section id="student">
+  <section id="student" class="hide">
     <div class="card" id="pick">
       <h2>Chào em! Bắt đầu bài luyện</h2>
       <p class="mute" id="ctx"></p>
       <label for="sname">Họ tên của em</label>
       <input id="sname" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh">
-      <label for="lessonSel">Chọn bài</label>
+      <label for="lessonSel">Bài đọc</label>
       <select id="lessonSel"><option>Đang tải bài…</option></select>
       <div class="row" style="margin-top:16px"><button class="pri" id="startBtn">Bắt đầu</button><span class="mute" id="loadMsg"></span></div>
     </div>
@@ -100,68 +100,76 @@ td.n{text-align:right}
     <div class="card hide" id="finish">
       <h2>Nộp bài</h2>
       <p class="mute" id="sumTxt"></p>
-      <div class="row"><button class="pri" id="submit">Nộp bài cho cô</button><button id="again">Luyện bài khác</button></div>
+      <div class="row"><button class="pri" id="submit">Nộp bài cho cô</button><button id="again">Luyện lại từ đầu</button></div>
     </div>
   </section>
 
-  <!-- GIÁO VIÊN -->
-  <section id="teacher" class="hide">
-    <div class="card" id="login">
-      <h2>Dành cho giáo viên</h2>
-      <label for="tlop">Mã lớp</label>
-      <input id="tlop" autocapitalize="characters" autocomplete="username" placeholder="Ví dụ: 6A">
-      <label for="pin">Mã PIN</label>
-      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
-      <p class="mute">Người quản trị: để trống mã lớp, nhập PIN quản trị.</p>
-      <div class="row" style="margin-top:6px"><button class="pri" id="loginBtn">Vào</button><span class="mute" id="pinMsg"></span></div>
+  <!-- GIAO BÀI (cô) -->
+  <section id="create" class="hide">
+    <div class="card">
+      <h2>Giao bài cho lớp</h2>
+      <p class="mute">Chọn cấp độ, chọn bài đọc, gõ tên lớp rồi bấm Tạo link. Mỗi lần bấm là một link mới: một link gửi cho học sinh, một link để cô xem điểm của riêng lần giao bài này.</p>
+      <label>Cấp độ</label>
+      <div class="row" id="lvBtns"></div>
+      <label for="cLesson">Bài đọc</label>
+      <select id="cLesson"><option>Đang tải…</option></select>
+      <div id="cPreview" class="mute" style="font-family:Lexend,sans-serif;margin-top:8px"></div>
+      <label for="cCls">Tên lớp</label>
+      <input id="cCls" placeholder="Ví dụ: Movers 2 – thứ Ba">
+      <div class="row" style="margin-top:16px"><button class="pri" id="cMake">Tạo link</button><span class="mute" id="cMsg"></span></div>
     </div>
-    <div id="tpanel" class="hide">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px"><b id="tWho"></b><button id="logout">Đăng xuất</button></div>
+    <div class="card hide" id="cOut">
+      <h2>Link đã tạo</h2>
+      <p id="cOutTitle"></p>
+      <label>1. Gửi link này cho học sinh</label>
+      <div class="row"><input id="cStu" readonly style="flex:1 1 260px"><button class="pri" data-copy="cStu">Sao chép</button></div>
+      <label>2. Link xem điểm (cô giữ riêng, không gửi cho học sinh)</label>
+      <div class="row"><input id="cRes" readonly style="flex:1 1 260px"><button data-copy="cRes">Sao chép</button><a id="cResOpen" href="#" target="_blank" rel="noopener">Mở</a></div>
+    </div>
+    <div class="card">
+      <h2>Các lần giao bài trên máy này</h2>
+      <p class="mute">Trang nhớ các link cô đã tạo trên máy này để cô mở lại xem điểm.</p>
+      <div id="myList"></div>
+    </div>
+  </section>
+
+  <!-- XEM ĐIỂM của một lần giao bài -->
+  <section id="results" class="hide">
+    <div class="card">
+      <h2 id="rTitle">Điểm của lớp</h2>
+      <p class="mute" id="rSub"></p>
+      <div class="row" style="margin-bottom:10px"><button id="rReload">Tải lại</button><span class="mute" id="rMsg"></span></div>
+      <div class="scroll"><table id="rBoard"></table></div>
+      <div id="rDetail" class="hide" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- QUẢN TRỊ -->
+  <section id="admin" class="hide">
+    <div class="card" id="aLogin">
+      <h2>Quản trị kho bài đọc</h2>
+      <label for="aPin">Mã PIN quản trị</label>
+      <input id="aPin" type="password" inputmode="numeric" autocomplete="current-password">
+      <div class="row" style="margin-top:14px"><button class="pri" id="aGo">Vào</button><span class="mute" id="aMsg"></span></div>
+    </div>
+    <div id="aPanel" class="hide">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px"><b>Quản trị</b><button id="aOut">Đăng xuất</button></div>
       <div class="card">
-        <h2>Điểm theo bài đọc và theo ngày</h2>
-        <div class="row" style="align-items:flex-end">
-          <div class="adm" style="flex:1 1 160px"><label for="fLop">Lớp</label><select id="fLop"></select></div>
-          <div style="flex:2 1 240px"><label for="fLesson">Bài đọc</label><select id="fLesson"></select></div>
-          <div style="flex:1 1 160px"><label for="fDay">Ngày</label><select id="fDay"></select></div>
-          <button id="reload">Tải lại</button>
-        </div>
-        <p class="mute" id="tMsg"></p>
-        <div class="scroll"><table id="board" class="stack"></table></div>
-        <div id="detail" class="hide" style="margin-top:16px"></div>
-      </div>
-      <div class="card">
-        <h2>Link cho học sinh</h2>
-        <p class="mute">Mỗi lớp có link riêng cho từng bài đọc. Bài các em nộp qua link nào sẽ ghi về đúng lớp đó, nên nhiều lớp dùng chung một bài trong cùng ngày cũng không lẫn điểm. Gửi link qua Zalo, nhắc các em mở bằng Safari hoặc Chrome.</p>
-        <div class="adm" style="max-width:320px"><label for="linkLop">Lấy link cho lớp</label><select id="linkLop"></select></div>
-        <div id="links"></div>
-      </div>
-      <div class="card adm">
-        <h2>Các lớp</h2>
-        <p class="mute">Mỗi lớp có mã lớp và PIN riêng. Cô dạy lớp nào thì đăng nhập bằng mã lớp và PIN đó, và chỉ thấy điểm của lớp đó.</p>
-        <div id="tList"></div>
-        <div class="row" style="align-items:flex-end;margin-top:10px">
-          <div style="flex:1 1 140px"><label for="nCode">Mã lớp</label><input id="nCode" autocapitalize="characters" placeholder="6A"></div>
-          <div style="flex:2 1 180px"><label for="nName">Ghi chú (không bắt buộc)</label><input id="nName" placeholder="Lớp chiều thứ 3"></div>
-          <div style="flex:1 1 120px"><label for="nPin">PIN của lớp</label><input id="nPin" inputmode="numeric" placeholder="ít nhất 4 số"></div>
-          <button class="pri" id="saveT">Lưu lớp</button>
-        </div>
-      </div>
-      <div class="card adm">
         <h2 id="edHead">Thêm bài đọc vào kho</h2>
         <div class="row" style="align-items:flex-end">
           <div style="flex:3 1 240px"><label for="tTitle">Tên bài</label><input id="tTitle" placeholder="Ví dụ: Daily routine"></div>
-          <div style="flex:1 1 120px"><label for="tLevel">Cấp độ</label><input id="tLevel" list="levelList" placeholder="A1"></div>
+          <div style="flex:1 1 160px"><label for="tLevel">Cấp độ</label><select id="tLevel"></select></div>
         </div>
-        <datalist id="levelList"></datalist>
-        <label for="tSent">Câu mẫu (mỗi dòng một câu)</label>
+        <label for="tSent">Câu mẫu (mỗi dòng một câu hoặc một đoạn ngắn)</label>
         <textarea id="tSent" placeholder="I usually get up at six o'clock.&#10;She brushes her teeth after breakfast."></textarea>
         <div class="row" style="margin-top:14px"><button class="pri" id="saveL">Lưu bài</button><button id="cancelEd" class="hide">Huỷ sửa</button></div>
       </div>
-      <div class="card adm"><h2>Kho bài đọc</h2><div id="lessonList"></div></div>
+      <div class="card"><h2>Kho bài đọc</h2><div id="lessonList"></div></div>
+      <div class="card"><h2>Tất cả các lần giao bài</h2><div class="scroll"><table id="aAssign"></table></div></div>
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 3 (lớp và ngày)</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 4 (link giao bài)</p>
 
 <script>
 {
@@ -179,7 +187,7 @@ const api = {
   async get(params) { const r = await fetch(API_URL + '?' + new URLSearchParams(params)); return r.json(); },
   async post(body) { const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }); return r.json(); }
 };
-const Q = new URLSearchParams(location.search), LOP = (Q.get('lop') || '').trim().toUpperCase(), CAP = (Q.get('cap') || '').trim(), BAI = (Q.get('bai') || '').trim();
+const Q = new URLSearchParams(location.search), G = (Q.get('g') || '').trim();
 
 // ---------- So khớp từng từ ----------
 const NUM = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
@@ -235,18 +243,15 @@ let lessons = [], L = null, cur = 0, best = [], last = null, rec = null, listeni
 $('sname').value = ls.get('sh_name', '');
 
 async function loadLessons() {
-  $('loadMsg').textContent = 'Đang tải…';
+  $('loadMsg').textContent = 'Đang tải bài…'; $('startBtn').disabled = true;
   try {
-    const d = await api.get(LOP ? { action: 'lessons', lop: LOP } : { action: 'lessons' });
-    lessons = (d.lessons || []).filter(l => (!CAP || (l.level || '').toLowerCase() === CAP.toLowerCase()) && (!BAI || l.id === BAI));
-    if (BAI && !lessons.length) lessons = (d.lessons || []).filter(l => !CAP || (l.level || '').toLowerCase() === CAP.toLowerCase());
-    $('ctx').textContent = [LOP ? 'Lớp ' + (d.teacher && d.teacher !== LOP ? d.teacher : LOP) : 'Link này chưa có mã lớp, em hỏi cô link đúng nhé.', CAP ? 'Cấp độ ' + CAP : ''].filter(Boolean).join(' · ');
-    $('lessonSel').disabled = lessons.length === 1;
-    const lv = [...new Set(lessons.map(l => l.level || ''))];
-    const opt = l => `<option value="${esc(l.id)}">${esc(l.title)} (${l.sentences.length} câu)</option>`;
-    $('lessonSel').innerHTML = !lessons.length ? '<option value="">Chưa có bài nào</option>' : lv.length > 1 ? lv.map(v => `<optgroup label="${esc(v ? 'Cấp độ ' + v : 'Khác')}">${lessons.filter(l => (l.level || '') === v).map(opt).join('')}</optgroup>`).join('') : lessons.map(opt).join('');
-    $('loadMsg').textContent = '';
-  } catch { $('loadMsg').textContent = 'Không tải được bài. Kiểm tra mạng rồi tải lại trang.'; }
+    const d = await api.get({ action: 'assignment', id: G }); if (!d.ok) throw new Error(d.error);
+    if (!d.lesson) throw new Error('Bài đọc này đã bị xoá, em báo cô nhé');
+    lessons = [d.lesson]; L = null;
+    $('ctx').textContent = `Lớp ${d.assignment.cls} · ${lvName(d.assignment.level)}`;
+    $('lessonSel').innerHTML = `<option value="${esc(d.lesson.id)}">${esc(d.lesson.title)} (${d.lesson.sentences.length} câu)</option>`; $('lessonSel').disabled = true;
+    $('loadMsg').textContent = ''; $('startBtn').disabled = false;
+  } catch (e) { $('loadMsg').textContent = 'Không mở được bài: ' + (e.message || 'kiểm tra mạng rồi tải lại trang'); }
 }
 
 $('startBtn').onclick = () => {
@@ -353,151 +358,152 @@ $('submit').onclick = async () => {
   stopRec();
   const items = best.map((b, k) => b ? ({ idx: k, sentence: L.sentences[k], heard: b.heard, score: b.score, wrong: words(L.sentences[k]).filter((_, i) => !b.ok[i]).join(', ') }) : ({ idx: k, sentence: L.sentences[k], heard: '(chưa đọc)', score: 0, wrong: '' }));
   try {
-    const d = await api.post({ action: 'submit', student: $('sname').value.trim(), lessonId: L.id, lesson: L.title, lop: LOP, level: L.level || CAP, items });
+    const d = await api.post({ action: 'submit', gid: G, student: $('sname').value.trim(), items });
     if (!d.ok) throw new Error(d.error);
     $('sumTxt').textContent = 'Đã nộp bài thành công. Cô đã nhận được kết quả của em!'; $('submit').textContent = 'Đã nộp ✓';
   } catch (err) { toast('Chưa nộp được: ' + (err.message || 'lỗi mạng') + '. Thử lại nhé'); $('submit').disabled = false; $('submit').textContent = 'Nộp bài cho cô'; }
 };
 $('again').onclick = () => { stopRec(); $('practice').classList.add('hide'); $('finish').classList.add('hide'); $('pick').classList.remove('hide'); $('submit').textContent = 'Nộp bài cho cô'; loadLessons(); };
 
-// ---------- Giáo viên ----------
-let who = null, cred = { lop: '', pin: '' }, tData = { lessons: [], results: [], teachers: [] }, editId = null;
+// ---------- Cấp độ ----------
+const LEVELS = ['Pre-starters', 'Starters', 'Movers', 'Flyers', 'KET', 'PET'];
+const lvKey = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+const lvName = s => LEVELS.find(l => lvKey(l) === lvKey(s)) || s || '';
 const BASE = location.origin + location.pathname;
-const levelsOf = ls_ => [...new Set(ls_.map(l => l.level || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-async function login(lop, p) {
-  $('pinMsg').textContent = 'Đang kiểm tra…';
-  try { const d = await api.get({ action: 'login', lop, pin: p }); if (!d.ok) { $('pinMsg').textContent = d.error || 'Sai mã lớp hoặc mã PIN'; return; } if (!d.role) { $('pinMsg').textContent = 'Google Sheet vẫn đang chạy mã cũ. Hãy dán Code.gs mới và triển khai "Phiên bản mới".'; return; } who = d; }
-  catch { $('pinMsg').textContent = 'Lỗi mạng'; return; }
-  cred = { lop, pin: p }; try { sessionStorage.setItem('sh_cred', JSON.stringify(cred)); } catch {}
-  $('pinMsg').textContent = '';
-  document.querySelectorAll('.adm').forEach(x => x.classList.toggle('hide', who.role !== 'admin'));
-  $('tWho').textContent = who.role === 'admin' ? 'Quản trị: xem tất cả các lớp' : `Lớp ${who.code}` + (who.name && who.name !== who.code ? ` · ${who.name}` : '');
-  $('login').classList.add('hide'); $('tpanel').classList.remove('hide'); loadBoard();
-}
-$('loginBtn').onclick = () => login($('tlop').value.trim().toUpperCase(), $('pin').value.trim());
-$('pin').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
-$('logout').onclick = () => { try { sessionStorage.removeItem('sh_cred'); } catch {} who = null; $('pin').value = ''; $('tpanel').classList.add('hide'); $('login').classList.remove('hide'); };
-$('reload').onclick = () => loadBoard();
-
-async function loadBoard() {
-  $('tMsg').textContent = 'Đang tải…';
-  try { const d = await api.get({ action: 'results', ...cred }); if (!d.ok) throw new Error(d.error); tData = d; }
-  catch (e) { $('tMsg').textContent = 'Không tải được: ' + (e.message || 'lỗi mạng'); return; }
-  fillFilters(); renderBoard(); renderLinks();
-  if (who.role === 'admin') { renderTeachers(); renderLessons(); }
-}
+const fmt = t => new Date(t).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
 const cls = v => v >= 85 ? 'hi' : v >= 65 ? 'mid' : 'lo';
-const tName = code => code ? 'Lớp ' + code : 'Chưa có lớp';
-const dayOf = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const dayLabel = k => { const [y, m, d] = k.split('-'); const today = dayOf(Date.now()); return (k === today ? 'Hôm nay, ' : '') + `${d}/${m}/${y}`; };
-function fillFilters() {
-  const keepL = $('fLesson').value, keepC = $('fLop').value;
-  const counts = {}; tData.results.forEach(r => { counts[r.lessonId] = counts[r.lessonId] || new Set(); counts[r.lessonId].add(r.student.toLowerCase() + '|' + r.lop); });
-  const ids = [...new Set([...tData.lessons.map(l => l.id), ...Object.keys(counts)])];
-  const info = id => { const l = tData.lessons.find(x => x.id === id); const r = tData.results.find(x => x.lessonId === id); return { title: l ? l.title : (r ? r.lesson + ' (đã xoá)' : id), level: l ? l.level : (r ? r.level : '') }; };
-  ids.sort((a, b) => (counts[b] ? 1 : 0) - (counts[a] ? 1 : 0) || (info(a).level || '').localeCompare(info(b).level || '', 'vi', { numeric: true }) || info(a).title.localeCompare(info(b).title, 'vi'));
-  $('fLesson').innerHTML = ids.length ? ids.map(id => { const i = info(id), n = counts[id] ? counts[id].size : 0; return `<option value="${esc(id)}">${i.level ? '[' + esc(i.level) + '] ' : ''}${esc(i.title)} · ${n} em đã nộp</option>`; }).join('') : '<option value="">Chưa có bài</option>';
-  if (ids.includes(keepL)) $('fLesson').value = keepL;
-  const codes = [...new Set([...tData.teachers.map(t => t.code), ...tData.results.map(r => r.lop)])];
-  $('fLop').innerHTML = '<option value="*">Tất cả các lớp</option>' + codes.map(c => `<option value="${esc(c)}">${esc(tName(c))}</option>`).join('');
-  if ([...$('fLop').options].some(o => o.value === keepC)) $('fLop').value = keepC;
-  fillDays();
-  const keepK = $('linkLop').value;
-  $('linkLop').innerHTML = tData.teachers.map(t => `<option value="${esc(t.code)}">Lớp ${esc(t.code)}</option>`).join('');
-  if ([...$('linkLop').options].some(o => o.value === keepK)) $('linkLop').value = keepK;
+const copy = (txt) => navigator.clipboard.writeText(txt).then(() => toast('Đã sao chép link'), () => toast('Giữ ngón tay trên link để sao chép'));
+document.addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.copy; if (id) copy($(id).value); const u = e.target.dataset && e.target.dataset.url; if (u) copy(u); });
+
+// ---------- Giao bài ----------
+let allLessons = [], curLv = ls.get('sh_lv', LEVELS[2]);
+async function loadCreate() {
+  $('cMsg').textContent = 'Đang tải bài…';
+  try { const d = await api.get({ action: 'lessons' }); if (!d.ok) throw new Error(d.error); allLessons = d.lessons || []; $('cMsg').textContent = d.version >= 4 ? '' : 'Google Sheet đang chạy mã cũ, cần cập nhật Code.gs.'; }
+  catch (e) { $('cMsg').textContent = 'Không tải được bài: ' + (e.message || 'lỗi mạng'); }
+  renderLv(); renderMine();
 }
-function fillDays() {
-  const id = $('fLesson').value, lop = who.role === 'admin' ? $('fLop').value : '*', keep = $('fDay').value;
-  const days = [...new Set(tData.results.filter(r => r.lessonId === id && (lop === '*' || r.lop === lop)).map(r => dayOf(r.time)))].sort().reverse();
-  $('fDay').innerHTML = '<option value="*">Tất cả các ngày</option>' + days.map(k => `<option value="${k}">${dayLabel(k)}</option>`).join('');
-  $('fDay').value = days.includes(keep) ? keep : (days[0] || '*');
+function renderLv() {
+  $('lvBtns').innerHTML = LEVELS.map(l => { const n = allLessons.filter(x => lvKey(x.level) === lvKey(l)).length; return `<button class="${lvKey(l) === lvKey(curLv) ? 'pri' : ''}" data-lv="${esc(l)}">${esc(l)} <span style="opacity:.7">(${n})</span></button>`; }).join('');
+  const ls_ = allLessons.filter(x => lvKey(x.level) === lvKey(curLv));
+  $('cLesson').innerHTML = ls_.length ? ls_.map(l => `<option value="${esc(l.id)}">${esc(l.title)} (${l.sentences.length} câu)</option>`).join('') : '<option value="">Cấp độ này chưa có bài</option>';
+  preview();
 }
-$('fLesson').onchange = () => { fillDays(); renderBoard(); }; $('fLop').onchange = () => { fillDays(); renderBoard(); }; $('fDay').onchange = () => renderBoard();
-$('linkLop').onchange = () => renderLinks();
-function renderBoard() {
-  const id = $('fLesson').value, lop = who.role === 'admin' ? $('fLop').value : '*';
-  const day = $('fDay').value;
-  const rs = tData.results.filter(r => r.lessonId === id && (lop === '*' || r.lop === lop) && (day === '*' || dayOf(r.time) === day));
+function preview() { const l = allLessons.find(x => x.id === $('cLesson').value); $('cPreview').textContent = l ? l.sentences.slice(0, 2).join(' ') + (l.sentences.length > 2 ? ' …' : '') : ''; }
+$('lvBtns').onclick = e => { const b = e.target.closest('[data-lv]'); if (b) { curLv = b.dataset.lv; ls.set('sh_lv', curLv); renderLv(); } };
+$('cLesson').onchange = preview;
+$('cCls').value = ls.get('sh_cls', '');
+$('cMake').onclick = async () => {
+  const l = allLessons.find(x => x.id === $('cLesson').value), c = $('cCls').value.trim();
+  if (!l) return toast('Chọn một bài đọc trước');
+  if (!c) { $('cCls').focus(); return toast('Gõ tên lớp để biết điểm của lớp nào'); }
+  $('cMake').disabled = true; $('cMsg').textContent = 'Đang tạo…';
+  try {
+    const d = await api.post({ action: 'createAssignment', lessonId: l.id, cls: c }); if (!d.ok) throw new Error(d.error);
+    ls.set('sh_cls', c);
+    const a = { id: d.id, key: d.key, lesson: l.title, level: lvName(l.level), cls: c, created: new Date().toISOString() };
+    const mine = ls.get('sh_mine', []); mine.unshift(a); ls.set('sh_mine', mine.slice(0, 200));
+    showOut(a); renderMine(); $('cMsg').textContent = '';
+  } catch (e) { $('cMsg').textContent = 'Chưa tạo được: ' + (e.message || 'lỗi mạng'); }
+  $('cMake').disabled = false;
+};
+const stuUrl = a => BASE + '?g=' + encodeURIComponent(a.id);
+const resUrl = a => BASE + '?kq=' + encodeURIComponent(a.id) + '&key=' + encodeURIComponent(a.key);
+function showOut(a) {
+  $('cOutTitle').textContent = `${a.cls} · ${a.level} · ${a.lesson}`;
+  $('cStu').value = stuUrl(a); $('cRes').value = resUrl(a); $('cResOpen').href = resUrl(a);
+  $('cOut').classList.remove('hide'); $('cOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function renderMine() {
+  const mine = ls.get('sh_mine', []);
+  $('myList').innerHTML = mine.length ? mine.map((a, i) => `<div class="lesson"><div><b>${esc(a.cls)}</b> · ${esc(a.lesson)}<div class="mute">${esc(a.level)} · tạo lúc ${esc(fmt(a.created))}</div></div><div class="row"><a href="${esc(resUrl(a))}" target="_blank" rel="noopener">Xem điểm</a><button data-url="${esc(stuUrl(a))}">Link học sinh</button></div></div>`).join('') : '<p class="mute">Chưa có lần giao bài nào trên máy này.</p>';
+}
+
+// ---------- Bảng điểm (dùng cho link xem điểm và quản trị) ----------
+function summarize(results) {
   const by = {};
-  for (const r of rs) {
-    const key = r.student.trim().toLowerCase() + '|' + r.lop, s = by[key] ??= { name: r.student.trim(), lop: r.lop, subs: {} };
-    (s.subs[r.time] ??= []).push(r);
-  }
-  const list = Object.values(by).map(s => { const times = Object.keys(s.subs).sort(); const t = times[times.length - 1], rows = s.subs[t]; return { ...s, n: times.length, time: t, rows, score: Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) }; }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'vi'));
-  $('detail').classList.add('hide');
-  if (!list.length) { $('tMsg').textContent = 'Chưa có em nào nộp bài này.'; $('board').innerHTML = ''; return; }
-  const avg = Math.round(list.reduce((a, s) => a + s.score, 0) / list.length);
-  $('tMsg').textContent = `${day === '*' ? '' : dayLabel(day) + ': '}${list.length} em đã nộp · điểm trung bình ${avg} · điểm là trung bình các câu trong lần nộp gần nhất${day === '*' ? '' : ' của ngày này'}`;
-  const showLop = who.role === 'admin' && lop === '*';
-  $('board').innerHTML = `<thead><tr><th>Học sinh</th>${showLop ? '<th>Lớp</th>' : ''}<th class="n">Điểm</th><th class="n">Số lần nộp${day === '*' ? '' : ' trong ngày'}</th><th>Nộp gần nhất</th><th></th></tr></thead><tbody>` +
-    list.map((s, i) => `<tr><td>${esc(s.name)}</td>${showLop ? `<td>${esc(tName(s.lop))}</td>` : ''}<td class="n"><span class="cell ${cls(s.score)}">${s.score}</span></td><td class="n">${s.n}</td><td>${esc(new Date(s.time).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><button data-i="${i}">Xem từng câu</button></td></tr>`).join('') + '</tbody>';
-  $('board').onclick = e => {
-    const b = e.target.closest('button[data-i]'); if (!b) return; const s = list[+b.dataset.i];
-    $('detail').innerHTML = `<h2>${esc(s.name)}</h2><div class="scroll"><table><tr><th>#</th><th>Câu mẫu</th><th>Em đọc</th><th>Từ sai</th><th class="n">Điểm</th></tr>${s.rows.slice().sort((a, b) => a.idx - b.idx).map(r => `<tr><td>${r.idx}</td><td style="white-space:normal">${esc(r.sentence)}</td><td style="white-space:normal" class="mute">${esc(r.heard)}</td><td style="white-space:normal;color:var(--bad)">${esc(r.wrong)}</td><td class="n"><span class="cell ${cls(r.score)}">${r.score}</span></td></tr>`).join('')}</table></div>`;
-    $('detail').classList.remove('hide'); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
+  for (const r of results) { const k = r.student.trim().toLowerCase(), s = by[k] ??= { name: r.student.trim(), subs: {} }; (s.subs[r.time] ??= []).push(r); }
+  return Object.values(by).map(s => { const t = Object.keys(s.subs).sort(), last = t[t.length - 1], rows = s.subs[last]; return { name: s.name, n: t.length, time: last, rows, score: Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) }; }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'vi'));
 }
-function renderLinks() {
-  const code = who.role === 'admin' ? $('linkLop').value : who.code;
-  if (!code) { $('links').innerHTML = '<p class="mute">Tạo lớp ở mục Các lớp bên dưới để có link.</p>'; return; }
-  if (!tData.lessons.length) { $('links').innerHTML = '<p class="mute">Kho chưa có bài đọc.</p>'; return; }
-  const url = id => BASE + '?lop=' + encodeURIComponent(code) + '&bai=' + encodeURIComponent(id);
-  const levels = [...levelsOf(tData.lessons), ''];
-  $('links').innerHTML = levels.map(lv => { const ls_ = tData.lessons.filter(l => (l.level || '') === lv); return ls_.length ? `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? 'Cấp độ ' + esc(lv) : 'Chưa có cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b><div><code class="mute">${esc(url(l.id))}</code></div></div><button data-url="${esc(url(l.id))}">Sao chép link</button></div>`).join('') : ''; }).join('');
+function boardHTML(list) {
+  return `<tr><th>Học sinh</th><th class="n">Điểm</th><th class="n">Số lần nộp</th><th>Nộp gần nhất</th><th></th></tr>` + list.map((s, i) => `<tr><td>${esc(s.name)}</td><td class="n"><span class="cell ${cls(s.score)}">${s.score}</span></td><td class="n">${s.n}</td><td>${esc(fmt(s.time))}</td><td><button data-i="${i}">Xem từng câu</button></td></tr>`).join('');
 }
-$('links').onclick = e => { const u = e.target.dataset.url; if (u) navigator.clipboard.writeText(u).then(() => toast('Đã sao chép link'), () => toast('Giữ ngón tay trên link để sao chép')); };
-function renderTeachers() {
-  $('tList').innerHTML = tData.teachers.length ? tData.teachers.map(t => `<div class="lesson"><div><b>Lớp ${esc(t.code)}</b><div class="mute">PIN ${esc(t.pin)}${t.name && t.name !== t.code ? ' · ' + esc(t.name) : ''}</div></div><div class="row"><button data-ted="${esc(t.code)}">Sửa</button><button data-tdel="${esc(t.code)}">Xoá</button></div></div>`).join('') : '<p class="mute">Chưa có lớp nào. Thêm lớp đầu tiên bên dưới.</p>';
+function detailHTML(s) {
+  return `<h2>${esc(s.name)}</h2><div class="scroll"><table><tr><th>#</th><th>Câu mẫu</th><th>Em đọc</th><th>Từ sai</th><th class="n">Điểm</th></tr>${s.rows.slice().sort((a, b) => a.idx - b.idx).map(r => `<tr><td>${r.idx}</td><td style="white-space:normal">${esc(r.sentence)}</td><td style="white-space:normal" class="mute">${esc(r.heard)}</td><td style="white-space:normal;color:var(--bad)">${esc(r.wrong)}</td><td class="n"><span class="cell ${cls(r.score)}">${r.score}</span></td></tr>`).join('')}</table></div>`;
 }
-$('tList').onclick = async e => {
-  const ed = e.target.dataset.ted, del = e.target.dataset.tdel;
-  if (ed) { const t = tData.teachers.find(x => x.code === ed); $('nCode').value = t.code; $('nName').value = t.name === t.code ? '' : t.name; $('nPin').value = t.pin; $('nPin').focus(); }
-  if (del) {
-    if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Bấm lần nữa để xoá'; return; }
-    const d = await api.post({ action: 'deleteTeacher', ...cred, code: del }); d.ok ? (toast('Đã xoá lớp (điểm cũ vẫn giữ trong Google Sheet)'), loadBoard()) : toast(d.error || 'Lỗi');
-  }
-};
-$('saveT').onclick = async () => {
-  const code = $('nCode').value.trim().toUpperCase(), name = $('nName').value.trim() || code, tpin = $('nPin').value.trim();
-  if (!/^[A-Z0-9_-]+$/.test(code)) return toast('Mã lớp chỉ dùng chữ không dấu và số, ví dụ 6A');
-  if (tpin.length < 4) return toast('PIN của lớp cần ít nhất 4 ký tự');
-  $('saveT').disabled = true;
-  try { const d = await api.post({ action: 'saveTeacher', ...cred, code, name, tpin }); if (!d.ok) throw new Error(d.error); toast('Đã lưu lớp ' + code); $('nCode').value = $('nName').value = $('nPin').value = ''; loadBoard(); }
-  catch (err) { toast('Chưa lưu được: ' + (err.message || 'lỗi mạng')); }
-  $('saveT').disabled = false;
-};
+async function loadResults() {
+  $('rMsg').textContent = 'Đang tải…';
+  try {
+    const d = await api.get({ action: 'results', id: Q.get('kq'), key: Q.get('key') || '' }); if (!d.ok) throw new Error(d.error);
+    const a = d.assignment, list = summarize(d.results);
+    $('rTitle').textContent = 'Điểm lớp ' + a.cls;
+    $('rSub').textContent = `${lvName(a.level)} · ${a.lesson} · giao lúc ${fmt(a.created)}`;
+    $('rDetail').classList.add('hide');
+    if (!list.length) { $('rMsg').textContent = 'Chưa có em nào nộp bài. Bấm Tải lại sau khi các em làm xong.'; $('rBoard').innerHTML = ''; return; }
+    const avg = Math.round(list.reduce((x, s) => x + s.score, 0) / list.length);
+    $('rMsg').textContent = `${list.length} em đã nộp · điểm trung bình ${avg} · điểm là trung bình các câu trong lần nộp gần nhất`;
+    $('rBoard').innerHTML = boardHTML(list);
+    $('rBoard').onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; $('rDetail').innerHTML = detailHTML(list[+b.dataset.i]); $('rDetail').classList.remove('hide'); $('rDetail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  } catch (e) { $('rMsg').textContent = 'Không tải được: ' + (e.message || 'lỗi mạng'); }
+}
+$('rReload').onclick = loadResults;
+
+// ---------- Quản trị ----------
+let apin = '', aData = { lessons: [], assignments: [], results: [] }, editId = null;
+$('tLevel').innerHTML = LEVELS.map(l => `<option>${esc(l)}</option>`).join('');
+async function adminLoad(p) {
+  $('aMsg').textContent = 'Đang kiểm tra…';
+  try { const d = await api.get({ action: 'admin', pin: p }); if (!d.ok) throw new Error(d.error || 'Sai mã PIN'); aData = d; }
+  catch (e) { $('aMsg').textContent = /Sai/.test(e.message) ? e.message : (e.message === 'undefined' ? '' : 'Không vào được: ' + (e.message || 'lỗi mạng')); if (!aData.lessons) aData = { lessons: [], assignments: [], results: [] }; return false; }
+  if (!aData.version || aData.version < 4) { $('aMsg').textContent = 'Google Sheet đang chạy mã cũ, cần cập nhật Code.gs.'; return false; }
+  apin = p; try { sessionStorage.setItem('sh_apin', p); } catch {}
+  $('aMsg').textContent = ''; $('aLogin').classList.add('hide'); $('aPanel').classList.remove('hide');
+  renderLessons(); renderAssign(); return true;
+}
+$('aGo').onclick = () => adminLoad($('aPin').value.trim());
+$('aPin').onkeydown = e => { if (e.key === 'Enter') $('aGo').click(); };
+$('aOut').onclick = () => { try { sessionStorage.removeItem('sh_apin'); } catch {} apin = ''; $('aPin').value = ''; $('aPanel').classList.add('hide'); $('aLogin').classList.remove('hide'); };
 function renderLessons() {
-  const levels = levelsOf(tData.lessons);
-  $('levelList').innerHTML = levels.map(l => `<option value="${esc(l)}">`).join('');
-  const groups = [...levels, ''].map(lv => [lv, tData.lessons.filter(l => (l.level || '') === lv)]).filter(g => g[1].length);
-  $('lessonList').innerHTML = groups.length ? groups.map(([lv, ls_]) => `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? 'Cấp độ ' + esc(lv) : 'Chưa có cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b><div class="mute">${l.sentences.length} câu</div></div><div class="row"><button data-ed="${esc(l.id)}">Sửa</button><button data-del="${esc(l.id)}">Xoá</button></div></div>`).join('')).join('') : '<p class="mute">Kho chưa có bài nào.</p>';
+  const groups = [...LEVELS.map(l => [l, aData.lessons.filter(x => lvKey(x.level) === lvKey(l))]), ['', aData.lessons.filter(x => !LEVELS.some(l => lvKey(l) === lvKey(x.level)))]].filter(g => g[1].length);
+  $('lessonList').innerHTML = groups.length ? groups.map(([lv, ls_]) => `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? esc(lv) : 'Chưa chọn cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b><div class="mute">${l.sentences.length} câu</div></div><div class="row"><button data-ed="${esc(l.id)}">Sửa</button><button data-del="${esc(l.id)}">Xoá</button></div></div>`).join('')).join('') : '<p class="mute">Kho chưa có bài nào.</p>';
+}
+function renderAssign() {
+  const as = aData.assignments.slice().sort((a, b) => b.created.localeCompare(a.created));
+  $('aAssign').innerHTML = as.length ? '<tr><th>Ngày giao</th><th>Lớp</th><th>Cấp độ</th><th>Bài</th><th class="n">Số em nộp</th><th class="n">Điểm TB</th><th></th></tr>' + as.map(a => {
+    const list = summarize(aData.results.filter(r => r.gid === a.id)), avg = list.length ? Math.round(list.reduce((x, s) => x + s.score, 0) / list.length) : '';
+    return `<tr><td>${esc(fmt(a.created))}</td><td>${esc(a.cls)}</td><td>${esc(lvName(a.level))}</td><td>${esc(a.lesson)}</td><td class="n">${list.length}</td><td class="n">${avg === '' ? '–' : `<span class="cell ${cls(avg)}">${avg}</span>`}</td><td><a href="${esc(resUrl(a))}" target="_blank" rel="noopener">Xem điểm</a></td></tr>`;
+  }).join('') : '<tr><td class="mute">Chưa có lần giao bài nào.</td></tr>';
 }
 $('lessonList').onclick = async e => {
   const ed = e.target.dataset.ed, del = e.target.dataset.del;
-  if (ed) { const l = tData.lessons.find(x => x.id === ed); editId = ed; $('tTitle').value = l.title; $('tLevel').value = l.level || ''; $('tSent').value = l.sentences.join('\n'); $('edHead').textContent = 'Sửa bài đọc'; $('cancelEd').classList.remove('hide'); $('tTitle').scrollIntoView({ behavior: 'smooth' }); }
+  if (ed) { const l = aData.lessons.find(x => x.id === ed); editId = ed; $('tTitle').value = l.title; $('tLevel').value = lvName(l.level) || LEVELS[0]; $('tSent').value = l.sentences.join('\n'); $('edHead').textContent = 'Sửa bài đọc'; $('cancelEd').classList.remove('hide'); $('tTitle').scrollIntoView({ behavior: 'smooth' }); }
   if (del) {
     if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Bấm lần nữa để xoá'; return; }
-    const d = await api.post({ action: 'deleteLesson', ...cred, id: del }); d.ok ? (toast('Đã xoá bài'), loadBoard()) : toast(d.error || 'Lỗi');
+    const d = await api.post({ action: 'deleteLesson', pin: apin, id: del }); d.ok ? (toast('Đã xoá bài'), adminLoad(apin)) : toast(d.error || 'Lỗi');
   }
 };
-$('cancelEd').onclick = () => { editId = null; $('tTitle').value = $('tLevel').value = $('tSent').value = ''; $('edHead').textContent = 'Thêm bài đọc vào kho'; $('cancelEd').classList.add('hide'); };
+$('cancelEd').onclick = () => { editId = null; $('tTitle').value = $('tSent').value = ''; $('edHead').textContent = 'Thêm bài đọc vào kho'; $('cancelEd').classList.add('hide'); };
 $('saveL').onclick = async () => {
-  const title = $('tTitle').value.trim(), level = $('tLevel').value.trim(), sentences = $('tSent').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const title = $('tTitle').value.trim(), level = $('tLevel').value, sentences = $('tSent').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!title || !sentences.length) return toast('Nhập tên bài và ít nhất một câu');
   $('saveL').disabled = true;
-  try { const d = await api.post({ action: 'saveLesson', ...cred, id: editId, title, level, sentences }); if (!d.ok) throw new Error(d.error); toast('Đã lưu bài'); $('cancelEd').click(); loadBoard(); }
+  try { const d = await api.post({ action: 'saveLesson', pin: apin, id: editId, title, level, sentences }); if (!d.ok) throw new Error(d.error); toast('Đã lưu bài'); $('cancelEd').click(); adminLoad(apin); }
   catch (err) { toast('Chưa lưu được: ' + (err.message || 'lỗi mạng')); }
   $('saveL').disabled = false;
 };
 
 // ---------- Chuyển trang ----------
 function route() {
-  const t = location.hash === '#giaovien';
-  $('teacher').classList.toggle('hide', !t); $('student').classList.toggle('hide', t);
-  if (t && !who) { try { const c = JSON.parse(sessionStorage.getItem('sh_cred') || 'null'); if (c && c.pin) { $('tlop').value = c.lop; login(c.lop, c.pin); } } catch {} }
+  const mode = G ? 'student' : Q.get('kq') ? 'results' : location.hash === '#quantri' ? 'admin' : 'create';
+  ['student', 'create', 'results', 'admin'].forEach(s => $(s).classList.toggle('hide', s !== mode));
+  $('nav').classList.toggle('hide', mode === 'student');
+  if (mode === 'student') loadLessons();
+  if (mode === 'create' && !allLessons.length) loadCreate();
+  if (mode === 'results') loadResults();
+  if (mode === 'admin' && !apin) { try { const p = sessionStorage.getItem('sh_apin'); if (p) { $('aPin').value = p; adminLoad(p); } } catch {} }
 }
 window.addEventListener('hashchange', route);
-route(); loadLessons();
+route();
 }
 </script>
 </body>

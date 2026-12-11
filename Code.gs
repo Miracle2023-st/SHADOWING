@@ -1,15 +1,15 @@
 /**
  * Shadowing – phần lưu trữ (Google Apps Script gắn với Google Sheet)
- * Phiên bản 2: nhiều cô, kho bài theo cấp độ.
+ * Phiên bản 4: mỗi lần giao bài là một link riêng.
  *
- * Cập nhật (khi đã có bản cũ):
- * 1. Mở Google Sheet "Shadowing" > Tiện ích mở rộng > Apps Script.
- * 2. Xoá hết mã cũ, dán toàn bộ file này vào, đặt lại ADMIN_PIN, bấm Lưu.
- * 3. Triển khai > Quản lý các bản triển khai > bấm biểu tượng bút chì >
- *    Phiên bản: "Phiên bản mới" > Triển khai. (Giữ nguyên URL cũ.)
+ * Cập nhật:
+ * 1. Google Sheet > Tiện ích mở rộng > Apps Script. Xoá hết mã cũ, dán file này, đặt ADMIN_PIN, bấm Lưu.
+ * 2. Triển khai > Tuỳ chọn triển khai mới > Ứng dụng web; Thực thi: Tôi; Truy cập: Bất kỳ ai > Triển khai.
+ * 3. Gửi URL ứng dụng web mới cho Claude.
  */
 
-const ADMIN_PIN = '2468'; // <- mã PIN quản trị của Mai (đổi mã này)
+const ADMIN_PIN = '2468'; // <- mã PIN quản trị (đổi mã này)
+const VERSION = 4;
 
 function sheet_(name, header) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -19,12 +19,13 @@ function sheet_(name, header) {
   return sh;
 }
 const lessonsSheet_ = () => sheet_('Bai_hoc', ['id', 'tieu_de', 'cau_mau', 'ngay_tao', 'cap_do']);
-const resultsSheet_ = () => sheet_('Ket_qua', ['thoi_gian', 'hoc_sinh', 'bai_id', 'bai', 'cau_so', 'cau_mau', 'nghe_duoc', 'diem', 'tu_sai', 'ma_lop', 'cap_do']);
-const teachersSheet_ = () => sheet_('Giao_vien', ['ma_lop', 'ten_co', 'pin']);
+const resultsSheet_ = () => sheet_('Ket_qua', ['thoi_gian', 'hoc_sinh', 'bai_id', 'bai', 'cau_so', 'cau_mau', 'nghe_duoc', 'diem', 'tu_sai', 'ma_giao_bai', 'cap_do']);
+const assignSheet_ = () => sheet_('Giao_bai', ['ma_giao_bai', 'ma_xem_diem', 'bai_id', 'bai', 'cap_do', 'lop', 'ngay_tao']);
 
 const json_ = obj => ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-const code_ = s => String(s || '').trim().toUpperCase();
 const rows_ = sh => sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+const iso_ = v => v ? new Date(v).toISOString() : '';
+const rand_ = n => Utilities.getUuid().replace(/-/g, '').slice(0, n);
 
 function lessons_() {
   return rows_(lessonsSheet_()).filter(r => r[0]).map(r => ({
@@ -33,48 +34,41 @@ function lessons_() {
     level: String(r[4] || '').trim()
   }));
 }
-function teachers_() {
-  return rows_(teachersSheet_()).filter(r => r[0]).map(r => ({ code: code_(r[0]), name: String(r[1]), pin: String(r[2]).trim() }));
-}
-function results_(lop) {
-  return rows_(resultsSheet_()).filter(r => r[1] && (lop == null || code_(r[9]) === lop)).map(r => ({
-    time: r[0] ? new Date(r[0]).toISOString() : '', student: String(r[1]), lessonId: String(r[2]),
-    lesson: String(r[3]), idx: Number(r[4]), sentence: String(r[5]), heard: String(r[6]),
-    score: Number(r[7]), wrong: String(r[8]), lop: code_(r[9]), level: String(r[10] || '')
+function assigns_() {
+  return rows_(assignSheet_()).filter(r => r[0]).map(r => ({
+    id: String(r[0]), key: String(r[1]), lessonId: String(r[2]), lesson: String(r[3]), level: String(r[4]), cls: String(r[5]), created: iso_(r[6])
   }));
 }
-// Trả về {role:'admin'} hoặc {role:'teacher', code, name} hoặc null
-function auth_(lop, pin) {
-  pin = String(pin || '').trim(); lop = code_(lop);
-  if (!lop || lop === 'ADMIN') return pin === ADMIN_PIN ? { role: 'admin', name: 'Quản trị' } : null;
-  const t = teachers_().find(x => x.code === lop);
-  if (t && t.pin && t.pin === pin) return { role: 'teacher', code: t.code, name: t.name };
-  if (t && pin === ADMIN_PIN) return { role: 'teacher', code: t.code, name: t.name };
-  return null;
+function results_(gid) {
+  return rows_(resultsSheet_()).filter(r => r[1] && (gid == null || String(r[9]) === gid)).map(r => ({
+    time: iso_(r[0]), student: String(r[1]), lessonId: String(r[2]), lesson: String(r[3]), idx: Number(r[4]),
+    sentence: String(r[5]), heard: String(r[6]), score: Number(r[7]), wrong: String(r[8]), gid: String(r[9] || ''), level: String(r[10] || '')
+  }));
 }
-const findRow_ = (sh, id, norm) => {
+const pub_ = a => ({ id: a.id, lessonId: a.lessonId, lesson: a.lesson, level: a.level, cls: a.cls, created: a.created });
+const findRow_ = (sh, id) => {
   if (sh.getLastRow() < 2) return -1;
-  const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => norm(r[0]));
-  const i = ids.indexOf(norm(id)); return i < 0 ? -1 : i + 2;
+  const i = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0])).indexOf(String(id));
+  return i < 0 ? -1 : i + 2;
 };
 
 function doGet(e) {
   const p = e.parameter || {};
-  if (p.action === 'login') {
-    const a = auth_(p.lop, p.pin);
-    return json_(a ? { ok: true, role: a.role, name: a.name, code: a.code || '' } : { ok: false, error: 'Sai mã lớp hoặc mã PIN' });
+  if (p.action === 'assignment') { // cho học sinh
+    const a = assigns_().find(x => x.id === p.id);
+    if (!a) return json_({ ok: false, error: 'Không tìm thấy bài được giao' });
+    return json_({ ok: true, version: VERSION, assignment: pub_(a), lesson: lessons_().find(l => l.id === a.lessonId) || null });
   }
-  if (p.action === 'results') {
-    const a = auth_(p.lop, p.pin);
-    if (!a) return json_({ ok: false, error: 'Sai mã lớp hoặc mã PIN' });
-    const out = { ok: true, role: a.role, lessons: lessons_(), results: results_(a.role === 'admin' ? null : a.code) };
-    out.teachers = a.role === 'admin' ? teachers_() : [];
-    return json_(out);
+  if (p.action === 'results') { // link xem điểm của cô
+    const a = assigns_().find(x => x.id === p.id);
+    if (!a || a.key !== String(p.key || '')) return json_({ ok: false, error: 'Link xem điểm không đúng' });
+    return json_({ ok: true, version: VERSION, assignment: pub_(a), lesson: lessons_().find(l => l.id === a.lessonId) || null, results: results_(a.id) });
   }
-  // Mặc định: danh sách bài cho học sinh (+ tên cô nếu có mã lớp)
-  const out = { ok: true, lessons: lessons_() };
-  if (p.lop) { const t = teachers_().find(x => x.code === code_(p.lop)); out.teacher = t ? t.name : ''; }
-  return json_(out);
+  if (p.action === 'admin') {
+    if (String(p.pin || '').trim() !== ADMIN_PIN) return json_({ ok: false, error: 'Sai mã PIN quản trị' });
+    return json_({ ok: true, version: VERSION, lessons: lessons_(), assignments: assigns_(), results: results_(null) });
+  }
+  return json_({ ok: true, version: VERSION, lessons: lessons_() });
 }
 
 function doPost(e) {
@@ -82,45 +76,41 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents || '{}');
+    if (d.action === 'createAssignment') {
+      const l = lessons_().find(x => x.id === String(d.lessonId));
+      const cls = String(d.cls || '').trim().slice(0, 60);
+      if (!l) return json_({ ok: false, error: 'Không tìm thấy bài đọc' });
+      if (!cls) return json_({ ok: false, error: 'Cần nhập tên lớp' });
+      const a = { id: 'g' + rand_(9), key: rand_(20) };
+      assignSheet_().appendRow([a.id, a.key, l.id, l.title, l.level, cls, new Date()]);
+      return json_({ ok: true, id: a.id, key: a.key });
+    }
     if (d.action === 'submit') {
+      const a = assigns_().find(x => x.id === String(d.gid));
+      if (!a) return json_({ ok: false, error: 'Link bài tập không đúng, em hỏi lại cô nhé' });
       const name = String(d.student || '').trim().slice(0, 60);
       if (!name || !Array.isArray(d.items)) return json_({ ok: false, error: 'Thiếu tên hoặc bài làm' });
       const now = new Date(), sh = resultsSheet_();
       const rows = d.items.slice(0, 100).map(it => [
-        now, name, String(d.lessonId || ''), String(d.lesson || '').slice(0, 200),
-        Number(it.idx) + 1, String(it.sentence || '').slice(0, 1000), String(it.heard || '').slice(0, 1000),
-        Math.max(0, Math.min(100, Math.round(Number(it.score) || 0))), String(it.wrong || '').slice(0, 500),
-        code_(d.lop).slice(0, 30), String(d.level || '').slice(0, 30)
+        now, name, a.lessonId, a.lesson, Number(it.idx) + 1, String(it.sentence || '').slice(0, 1000), String(it.heard || '').slice(0, 1000),
+        Math.max(0, Math.min(100, Math.round(Number(it.score) || 0))), String(it.wrong || '').slice(0, 500), a.id, a.level
       ]);
       if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 11).setValues(rows);
       return json_({ ok: true, saved: rows.length });
     }
-    const a = auth_(d.lop, d.pin);
-    if (!a || a.role !== 'admin') return json_({ ok: false, error: 'Chỉ quản trị mới làm được việc này' });
+    if (String(d.pin || '').trim() !== ADMIN_PIN) return json_({ ok: false, error: 'Sai mã PIN quản trị' });
     if (d.action === 'saveLesson') {
       const sh = lessonsSheet_();
       const sentences = (d.sentences || []).map(s => String(s).trim()).filter(Boolean).slice(0, 80).join('\n');
       const title = String(d.title || 'Bài mới').slice(0, 200), level = String(d.level || '').trim().slice(0, 30);
-      const at = d.id ? findRow_(sh, d.id, String) : -1;
+      const at = d.id ? findRow_(sh, d.id) : -1;
       if (at > 0) { sh.getRange(at, 2, 1, 2).setValues([[title, sentences]]); sh.getRange(at, 5).setValue(level); return json_({ ok: true, id: d.id }); }
       const id = 'b' + Date.now().toString(36);
       sh.appendRow([id, title, sentences, new Date(), level]);
       return json_({ ok: true, id });
     }
     if (d.action === 'deleteLesson') {
-      const sh = lessonsSheet_(), at = findRow_(sh, d.id, String);
-      if (at > 0) sh.deleteRow(at);
-      return json_({ ok: true });
-    }
-    if (d.action === 'saveTeacher') {
-      const code = code_(d.code).replace(/[^A-Z0-9_-]/g, '').slice(0, 20), name = String(d.name || '').trim().slice(0, 60), pin = String(d.tpin || '').trim().slice(0, 20);
-      if (!code || code === 'ADMIN' || !name || pin.length < 4) return json_({ ok: false, error: 'Cần mã lớp (chữ, số), tên cô và PIN ít nhất 4 ký tự' });
-      const sh = teachersSheet_(), at = findRow_(sh, code, code_);
-      if (at > 0) sh.getRange(at, 1, 1, 3).setValues([[code, name, "'" + pin]]); else sh.appendRow([code, name, "'" + pin]);
-      return json_({ ok: true });
-    }
-    if (d.action === 'deleteTeacher') {
-      const sh = teachersSheet_(), at = findRow_(sh, d.code, code_);
+      const sh = lessonsSheet_(), at = findRow_(sh, d.id);
       if (at > 0) sh.deleteRow(at);
       return json_({ ok: true });
     }
