@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luyện shadowing</title>
-<meta name="description" content="Nghe câu mẫu tiếng Anh, đọc theo, trang tự chấm từng từ và tô đỏ chỗ chưa đúng. Mỗi cô xem điểm học trò của mình theo từng bài đọc.">
+<meta name="description" content="Nghe câu mẫu tiếng Anh, đọc theo, trang tự chấm từng từ và tô đỏ chỗ chưa đúng. Mỗi lớp có link riêng; cô xem điểm lớp mình theo từng bài đọc và từng ngày.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -109,7 +109,7 @@ td.n{text-align:right}
     <div class="card" id="login">
       <h2>Dành cho giáo viên</h2>
       <label for="tlop">Mã lớp</label>
-      <input id="tlop" autocapitalize="characters" autocomplete="username" placeholder="Ví dụ: COLAN">
+      <input id="tlop" autocapitalize="characters" autocomplete="username" placeholder="Ví dụ: 6A">
       <label for="pin">Mã PIN</label>
       <input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
       <p class="mute">Người quản trị: để trống mã lớp, nhập PIN quản trị.</p>
@@ -118,10 +118,11 @@ td.n{text-align:right}
     <div id="tpanel" class="hide">
       <div class="row" style="justify-content:space-between;margin-bottom:12px"><b id="tWho"></b><button id="logout">Đăng xuất</button></div>
       <div class="card">
-        <h2>Điểm theo bài đọc</h2>
+        <h2>Điểm theo bài đọc và theo ngày</h2>
         <div class="row" style="align-items:flex-end">
-          <div class="adm" style="flex:1 1 180px"><label for="fLop">Lớp</label><select id="fLop"></select></div>
-          <div style="flex:2 1 260px"><label for="fLesson">Bài đọc</label><select id="fLesson"></select></div>
+          <div class="adm" style="flex:1 1 160px"><label for="fLop">Lớp</label><select id="fLop"></select></div>
+          <div style="flex:2 1 240px"><label for="fLesson">Bài đọc</label><select id="fLesson"></select></div>
+          <div style="flex:1 1 160px"><label for="fDay">Ngày</label><select id="fDay"></select></div>
           <button id="reload">Tải lại</button>
         </div>
         <p class="mute" id="tMsg"></p>
@@ -130,17 +131,19 @@ td.n{text-align:right}
       </div>
       <div class="card">
         <h2>Link cho học sinh</h2>
-        <p class="mute">Mỗi link mở đúng cấp độ và ghi điểm về đúng lớp. Gửi link qua Zalo, nhắc các em mở bằng Safari hoặc Chrome.</p>
+        <p class="mute">Mỗi lớp có link riêng cho từng bài đọc. Bài các em nộp qua link nào sẽ ghi về đúng lớp đó, nên nhiều lớp dùng chung một bài trong cùng ngày cũng không lẫn điểm. Gửi link qua Zalo, nhắc các em mở bằng Safari hoặc Chrome.</p>
+        <div class="adm" style="max-width:320px"><label for="linkLop">Lấy link cho lớp</label><select id="linkLop"></select></div>
         <div id="links"></div>
       </div>
       <div class="card adm">
-        <h2>Các cô giáo</h2>
+        <h2>Các lớp</h2>
+        <p class="mute">Mỗi lớp có mã lớp và PIN riêng. Cô dạy lớp nào thì đăng nhập bằng mã lớp và PIN đó, và chỉ thấy điểm của lớp đó.</p>
         <div id="tList"></div>
         <div class="row" style="align-items:flex-end;margin-top:10px">
-          <div style="flex:1 1 140px"><label for="nCode">Mã lớp</label><input id="nCode" autocapitalize="characters" placeholder="COLAN"></div>
-          <div style="flex:2 1 180px"><label for="nName">Tên cô</label><input id="nName" placeholder="Cô Lan"></div>
-          <div style="flex:1 1 120px"><label for="nPin">PIN của cô</label><input id="nPin" inputmode="numeric" placeholder="ít nhất 4 số"></div>
-          <button class="pri" id="saveT">Lưu cô</button>
+          <div style="flex:1 1 140px"><label for="nCode">Mã lớp</label><input id="nCode" autocapitalize="characters" placeholder="6A"></div>
+          <div style="flex:2 1 180px"><label for="nName">Ghi chú (không bắt buộc)</label><input id="nName" placeholder="Lớp chiều thứ 3"></div>
+          <div style="flex:1 1 120px"><label for="nPin">PIN của lớp</label><input id="nPin" inputmode="numeric" placeholder="ít nhất 4 số"></div>
+          <button class="pri" id="saveT">Lưu lớp</button>
         </div>
       </div>
       <div class="card adm">
@@ -158,6 +161,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
+<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 3 (lớp và ngày)</p>
 
 <script>
 {
@@ -175,7 +179,7 @@ const api = {
   async get(params) { const r = await fetch(API_URL + '?' + new URLSearchParams(params)); return r.json(); },
   async post(body) { const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }); return r.json(); }
 };
-const Q = new URLSearchParams(location.search), LOP = (Q.get('lop') || '').trim().toUpperCase(), CAP = (Q.get('cap') || '').trim();
+const Q = new URLSearchParams(location.search), LOP = (Q.get('lop') || '').trim().toUpperCase(), CAP = (Q.get('cap') || '').trim(), BAI = (Q.get('bai') || '').trim();
 
 // ---------- So khớp từng từ ----------
 const NUM = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
@@ -234,8 +238,10 @@ async function loadLessons() {
   $('loadMsg').textContent = 'Đang tải…';
   try {
     const d = await api.get(LOP ? { action: 'lessons', lop: LOP } : { action: 'lessons' });
-    lessons = (d.lessons || []).filter(l => !CAP || (l.level || '').toLowerCase() === CAP.toLowerCase());
-    $('ctx').textContent = [LOP ? (d.teacher ? 'Lớp ' + d.teacher : 'Lớp ' + LOP) : 'Link này chưa có mã lớp, em hỏi cô link đúng nhé.', CAP ? 'Cấp độ ' + CAP : ''].filter(Boolean).join(' · ');
+    lessons = (d.lessons || []).filter(l => (!CAP || (l.level || '').toLowerCase() === CAP.toLowerCase()) && (!BAI || l.id === BAI));
+    if (BAI && !lessons.length) lessons = (d.lessons || []).filter(l => !CAP || (l.level || '').toLowerCase() === CAP.toLowerCase());
+    $('ctx').textContent = [LOP ? 'Lớp ' + (d.teacher && d.teacher !== LOP ? d.teacher : LOP) : 'Link này chưa có mã lớp, em hỏi cô link đúng nhé.', CAP ? 'Cấp độ ' + CAP : ''].filter(Boolean).join(' · ');
+    $('lessonSel').disabled = lessons.length === 1;
     const lv = [...new Set(lessons.map(l => l.level || ''))];
     const opt = l => `<option value="${esc(l.id)}">${esc(l.title)} (${l.sentences.length} câu)</option>`;
     $('lessonSel').innerHTML = !lessons.length ? '<option value="">Chưa có bài nào</option>' : lv.length > 1 ? lv.map(v => `<optgroup label="${esc(v ? 'Cấp độ ' + v : 'Khác')}">${lessons.filter(l => (l.level || '') === v).map(opt).join('')}</optgroup>`).join('') : lessons.map(opt).join('');
@@ -365,7 +371,7 @@ async function login(lop, p) {
   cred = { lop, pin: p }; try { sessionStorage.setItem('sh_cred', JSON.stringify(cred)); } catch {}
   $('pinMsg').textContent = '';
   document.querySelectorAll('.adm').forEach(x => x.classList.toggle('hide', who.role !== 'admin'));
-  $('tWho').textContent = who.role === 'admin' ? 'Quản trị: xem tất cả các lớp' : `${who.name} (lớp ${who.code})`;
+  $('tWho').textContent = who.role === 'admin' ? 'Quản trị: xem tất cả các lớp' : `Lớp ${who.code}` + (who.name && who.name !== who.code ? ` · ${who.name}` : '');
   $('login').classList.add('hide'); $('tpanel').classList.remove('hide'); loadBoard();
 }
 $('loginBtn').onclick = () => login($('tlop').value.trim().toUpperCase(), $('pin').value.trim());
@@ -381,7 +387,9 @@ async function loadBoard() {
   if (who.role === 'admin') { renderTeachers(); renderLessons(); }
 }
 const cls = v => v >= 85 ? 'hi' : v >= 65 ? 'mid' : 'lo';
-const tName = code => (tData.teachers.find(t => t.code === code) || {}).name || (code || 'Chưa có lớp');
+const tName = code => code ? 'Lớp ' + code : 'Chưa có lớp';
+const dayOf = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayLabel = k => { const [y, m, d] = k.split('-'); const today = dayOf(Date.now()); return (k === today ? 'Hôm nay, ' : '') + `${d}/${m}/${y}`; };
 function fillFilters() {
   const keepL = $('fLesson').value, keepC = $('fLop').value;
   const counts = {}; tData.results.forEach(r => { counts[r.lessonId] = counts[r.lessonId] || new Set(); counts[r.lessonId].add(r.student.toLowerCase() + '|' + r.lop); });
@@ -391,13 +399,25 @@ function fillFilters() {
   $('fLesson').innerHTML = ids.length ? ids.map(id => { const i = info(id), n = counts[id] ? counts[id].size : 0; return `<option value="${esc(id)}">${i.level ? '[' + esc(i.level) + '] ' : ''}${esc(i.title)} · ${n} em đã nộp</option>`; }).join('') : '<option value="">Chưa có bài</option>';
   if (ids.includes(keepL)) $('fLesson').value = keepL;
   const codes = [...new Set([...tData.teachers.map(t => t.code), ...tData.results.map(r => r.lop)])];
-  $('fLop').innerHTML = '<option value="*">Tất cả các lớp</option>' + codes.map(c => `<option value="${esc(c)}">${esc(tName(c))}${c ? ' (' + esc(c) + ')' : ''}</option>`).join('');
+  $('fLop').innerHTML = '<option value="*">Tất cả các lớp</option>' + codes.map(c => `<option value="${esc(c)}">${esc(tName(c))}</option>`).join('');
   if ([...$('fLop').options].some(o => o.value === keepC)) $('fLop').value = keepC;
+  fillDays();
+  const keepK = $('linkLop').value;
+  $('linkLop').innerHTML = tData.teachers.map(t => `<option value="${esc(t.code)}">Lớp ${esc(t.code)}</option>`).join('');
+  if ([...$('linkLop').options].some(o => o.value === keepK)) $('linkLop').value = keepK;
 }
-$('fLesson').onchange = () => renderBoard(); $('fLop').onchange = () => renderBoard();
+function fillDays() {
+  const id = $('fLesson').value, lop = who.role === 'admin' ? $('fLop').value : '*', keep = $('fDay').value;
+  const days = [...new Set(tData.results.filter(r => r.lessonId === id && (lop === '*' || r.lop === lop)).map(r => dayOf(r.time)))].sort().reverse();
+  $('fDay').innerHTML = '<option value="*">Tất cả các ngày</option>' + days.map(k => `<option value="${k}">${dayLabel(k)}</option>`).join('');
+  $('fDay').value = days.includes(keep) ? keep : (days[0] || '*');
+}
+$('fLesson').onchange = () => { fillDays(); renderBoard(); }; $('fLop').onchange = () => { fillDays(); renderBoard(); }; $('fDay').onchange = () => renderBoard();
+$('linkLop').onchange = () => renderLinks();
 function renderBoard() {
   const id = $('fLesson').value, lop = who.role === 'admin' ? $('fLop').value : '*';
-  const rs = tData.results.filter(r => r.lessonId === id && (lop === '*' || r.lop === lop));
+  const day = $('fDay').value;
+  const rs = tData.results.filter(r => r.lessonId === id && (lop === '*' || r.lop === lop) && (day === '*' || dayOf(r.time) === day));
   const by = {};
   for (const r of rs) {
     const key = r.student.trim().toLowerCase() + '|' + r.lop, s = by[key] ??= { name: r.student.trim(), lop: r.lop, subs: {} };
@@ -407,9 +427,9 @@ function renderBoard() {
   $('detail').classList.add('hide');
   if (!list.length) { $('tMsg').textContent = 'Chưa có em nào nộp bài này.'; $('board').innerHTML = ''; return; }
   const avg = Math.round(list.reduce((a, s) => a + s.score, 0) / list.length);
-  $('tMsg').textContent = `${list.length} em đã nộp · điểm trung bình ${avg} · điểm là trung bình các câu trong lần nộp gần nhất`;
+  $('tMsg').textContent = `${day === '*' ? '' : dayLabel(day) + ': '}${list.length} em đã nộp · điểm trung bình ${avg} · điểm là trung bình các câu trong lần nộp gần nhất${day === '*' ? '' : ' của ngày này'}`;
   const showLop = who.role === 'admin' && lop === '*';
-  $('board').innerHTML = `<thead><tr><th>Học sinh</th>${showLop ? '<th>Lớp</th>' : ''}<th class="n">Điểm</th><th class="n">Số lần nộp</th><th>Nộp gần nhất</th><th></th></tr></thead><tbody>` +
+  $('board').innerHTML = `<thead><tr><th>Học sinh</th>${showLop ? '<th>Lớp</th>' : ''}<th class="n">Điểm</th><th class="n">Số lần nộp${day === '*' ? '' : ' trong ngày'}</th><th>Nộp gần nhất</th><th></th></tr></thead><tbody>` +
     list.map((s, i) => `<tr><td>${esc(s.name)}</td>${showLop ? `<td>${esc(tName(s.lop))}</td>` : ''}<td class="n"><span class="cell ${cls(s.score)}">${s.score}</span></td><td class="n">${s.n}</td><td>${esc(new Date(s.time).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><button data-i="${i}">Xem từng câu</button></td></tr>`).join('') + '</tbody>';
   $('board').onclick = e => {
     const b = e.target.closest('button[data-i]'); if (!b) return; const s = list[+b.dataset.i];
@@ -418,29 +438,31 @@ function renderBoard() {
   };
 }
 function renderLinks() {
-  const levels = levelsOf(tData.lessons), teachers = who.role === 'admin' ? tData.teachers : [{ code: who.code, name: who.name }];
-  if (!teachers.length) { $('links').innerHTML = '<p class="mute">Thêm cô giáo ở mục bên dưới để có link.</p>'; return; }
-  const url = (c, lv) => BASE + '?lop=' + encodeURIComponent(c) + (lv ? '&cap=' + encodeURIComponent(lv) : '');
-  $('links').innerHTML = teachers.map(t => `<div style="margin:10px 0 14px"><b>${esc(t.name)} (${esc(t.code)})</b>${(levels.length ? levels : ['']).concat(levels.length ? [''] : []).map(lv => `<div class="lesson"><div><div>${lv ? 'Cấp độ ' + esc(lv) : 'Tất cả cấp độ'}</div><code class="mute">${esc(url(t.code, lv))}</code></div><button data-url="${esc(url(t.code, lv))}">Sao chép</button></div>`).join('')}</div>`).join('');
+  const code = who.role === 'admin' ? $('linkLop').value : who.code;
+  if (!code) { $('links').innerHTML = '<p class="mute">Tạo lớp ở mục Các lớp bên dưới để có link.</p>'; return; }
+  if (!tData.lessons.length) { $('links').innerHTML = '<p class="mute">Kho chưa có bài đọc.</p>'; return; }
+  const url = id => BASE + '?lop=' + encodeURIComponent(code) + '&bai=' + encodeURIComponent(id);
+  const levels = [...levelsOf(tData.lessons), ''];
+  $('links').innerHTML = levels.map(lv => { const ls_ = tData.lessons.filter(l => (l.level || '') === lv); return ls_.length ? `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? 'Cấp độ ' + esc(lv) : 'Chưa có cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b><div><code class="mute">${esc(url(l.id))}</code></div></div><button data-url="${esc(url(l.id))}">Sao chép link</button></div>`).join('') : ''; }).join('');
 }
 $('links').onclick = e => { const u = e.target.dataset.url; if (u) navigator.clipboard.writeText(u).then(() => toast('Đã sao chép link'), () => toast('Giữ ngón tay trên link để sao chép')); };
 function renderTeachers() {
-  $('tList').innerHTML = tData.teachers.length ? tData.teachers.map(t => `<div class="lesson"><div><b>${esc(t.name)}</b><div class="mute">Mã lớp ${esc(t.code)} · PIN ${esc(t.pin)}</div></div><div class="row"><button data-ted="${esc(t.code)}">Sửa</button><button data-tdel="${esc(t.code)}">Xoá</button></div></div>`).join('') : '<p class="mute">Chưa có cô nào. Thêm cô đầu tiên bên dưới.</p>';
+  $('tList').innerHTML = tData.teachers.length ? tData.teachers.map(t => `<div class="lesson"><div><b>Lớp ${esc(t.code)}</b><div class="mute">PIN ${esc(t.pin)}${t.name && t.name !== t.code ? ' · ' + esc(t.name) : ''}</div></div><div class="row"><button data-ted="${esc(t.code)}">Sửa</button><button data-tdel="${esc(t.code)}">Xoá</button></div></div>`).join('') : '<p class="mute">Chưa có lớp nào. Thêm lớp đầu tiên bên dưới.</p>';
 }
 $('tList').onclick = async e => {
   const ed = e.target.dataset.ted, del = e.target.dataset.tdel;
-  if (ed) { const t = tData.teachers.find(x => x.code === ed); $('nCode').value = t.code; $('nName').value = t.name; $('nPin').value = t.pin; $('nName').focus(); }
+  if (ed) { const t = tData.teachers.find(x => x.code === ed); $('nCode').value = t.code; $('nName').value = t.name === t.code ? '' : t.name; $('nPin').value = t.pin; $('nPin').focus(); }
   if (del) {
     if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Bấm lần nữa để xoá'; return; }
-    const d = await api.post({ action: 'deleteTeacher', ...cred, code: del }); d.ok ? (toast('Đã xoá cô (điểm cũ vẫn giữ)'), loadBoard()) : toast(d.error || 'Lỗi');
+    const d = await api.post({ action: 'deleteTeacher', ...cred, code: del }); d.ok ? (toast('Đã xoá lớp (điểm cũ vẫn giữ trong Google Sheet)'), loadBoard()) : toast(d.error || 'Lỗi');
   }
 };
 $('saveT').onclick = async () => {
-  const code = $('nCode').value.trim().toUpperCase(), name = $('nName').value.trim(), tpin = $('nPin').value.trim();
-  if (!/^[A-Z0-9_-]+$/.test(code)) return toast('Mã lớp chỉ dùng chữ không dấu và số, ví dụ COLAN');
-  if (!name || tpin.length < 4) return toast('Nhập tên cô và PIN ít nhất 4 ký tự');
+  const code = $('nCode').value.trim().toUpperCase(), name = $('nName').value.trim() || code, tpin = $('nPin').value.trim();
+  if (!/^[A-Z0-9_-]+$/.test(code)) return toast('Mã lớp chỉ dùng chữ không dấu và số, ví dụ 6A');
+  if (tpin.length < 4) return toast('PIN của lớp cần ít nhất 4 ký tự');
   $('saveT').disabled = true;
-  try { const d = await api.post({ action: 'saveTeacher', ...cred, code, name, tpin }); if (!d.ok) throw new Error(d.error); toast('Đã lưu cô ' + name); $('nCode').value = $('nName').value = $('nPin').value = ''; loadBoard(); }
+  try { const d = await api.post({ action: 'saveTeacher', ...cred, code, name, tpin }); if (!d.ok) throw new Error(d.error); toast('Đã lưu lớp ' + code); $('nCode').value = $('nName').value = $('nPin').value = ''; loadBoard(); }
   catch (err) { toast('Chưa lưu được: ' + (err.message || 'lỗi mạng')); }
   $('saveT').disabled = false;
 };
