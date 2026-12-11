@@ -61,6 +61,7 @@ td.n{text-align:right}
 <header><div class="top"><h1>Luyện shadowing</h1><nav class="row"><a href="#" id="toStudent">Học sinh</a><a href="#giaovien" id="toTeacher">Giáo viên</a></nav></div></header>
 <main>
   <div id="demo" class="note hide">Đang ở chế độ thử: dữ liệu chỉ lưu trên máy này. Khi nối với Google Sheet, bài nộp sẽ về bảng điểm của giáo viên.</div>
+  <div id="inapp" class="note hide"><b>Em hãy mở trang này bằng Safari hoặc Chrome.</b> Trong Zalo, Messenger, Facebook… micro không hoạt động. Bấm nút <b>⋯</b> ở góc trên rồi chọn <b>Mở bằng trình duyệt</b>, hoặc sao chép link dán vào Safari/Chrome.<div class="row" style="margin-top:8px"><button id="copyLink">Sao chép link</button></div></div>
   <div id="nosr" class="note hide">Trình duyệt này chưa hỗ trợ nhận giọng nói. Em hãy mở link bằng <b>Google Chrome</b> (Android, máy tính) hoặc <b>Safari</b> (iPhone, iPad).</div>
 
   <!-- HỌC SINH -->
@@ -77,7 +78,7 @@ td.n{text-align:right}
     <div class="card hide" id="practice">
       <div class="row" style="justify-content:space-between"><b id="lTitle"></b><span class="mute" id="who"></span></div>
       <div class="prog" id="prog"></div>
-      <div class="mute">Câu <span id="num"></span>. Nghe trước, rồi bấm Đọc và đọc to theo.</div>
+      <div class="mute">Câu <span id="num"></span>. Nghe trước, rồi bấm Đọc và đọc to theo. Đọc xong bấm Dừng.</div>
       <div class="sent" id="sent"></div>
       <div class="row">
         <button id="listen">▶ Nghe</button>
@@ -139,7 +140,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyeClkSNh4jGT7d4s1DVt60
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+const toast = m => { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 4500); };
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
 // ---------- Lưu trữ: Google Sheet, hoặc máy này khi chưa nối ----------
@@ -205,7 +206,11 @@ function say(text, rate = 0.95) {
 
 // ---------- Học sinh ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) $('nosr').classList.remove('hide');
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(UA);
+const INAPP = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly|MicroMessenger|; wv\)/i.test(UA) || (IOS && !/Safari\//.test(UA));
+if (INAPP) $('inapp').classList.remove('hide'); else if (!SR) $('nosr').classList.remove('hide');
+$('copyLink').onclick = () => navigator.clipboard.writeText(location.href.split('#')[0]).then(() => toast('Đã sao chép link'), () => toast('Em giữ ngón tay trên thanh địa chỉ để sao chép'));
+const MIC_HELP = INAPP ? 'Micro bị chặn trong ứng dụng này. Em mở link bằng Safari hoặc Chrome nhé' : IOS ? 'Em cần cho phép micro: vào Cài đặt > Safari > Micro, chọn Cho phép, rồi tải lại trang' : 'Em cần cho phép micro: bấm biểu tượng bên trái thanh địa chỉ, bật Micro, rồi tải lại trang';
 let lessons = [], L = null, cur = 0, best = [], last = null, rec = null, listening = false;
 $('sname').value = ls.get('sh_name', '');
 
@@ -256,17 +261,19 @@ $('recBtn').onclick = () => {
   if (listening) { rec.stop(); return; }
   speechSynthesis?.cancel();
   const target = L.sentences[cur], k = cur;
-  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
-  let finalAlts = null;
+  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = !ANDROID;
+  let finalAlts = null, interim = '';
   rec.onstart = () => { listening = true; $('recBtn').className = 'rec'; $('recBtn').textContent = '■ Dừng'; $('heard').textContent = 'Đang nghe… em đọc to và rõ nhé.'; };
   rec.onresult = e => {
     const r = e.results[e.results.length - 1];
-    $('heard').textContent = 'Em đọc: “' + Array.from(e.results).map(x => x[0].transcript).join(' ') + '”';
+    interim = Array.from(e.results).map(x => x[0].transcript).join(' ');
+    $('heard').textContent = 'Em đọc: “' + interim + '”';
     if (r.isFinal) finalAlts = Array.from(r).map(x => Array.from(e.results).slice(0, -1).map(y => y[0].transcript).concat(x.transcript).join(' '));
   };
-  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Em cần cho phép dùng micro (bấm biểu tượng ổ khoá trên thanh địa chỉ)'); else if (e.error === 'no-speech') toast('Chưa nghe thấy gì, em đọc to hơn nhé'); };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast(MIC_HELP); else if (e.error === 'no-speech') toast('Chưa nghe thấy gì, em đọc to hơn nhé'); };
   rec.onend = () => {
     listening = false; $('recBtn').className = 'pri'; $('recBtn').textContent = '● Đọc';
+    if (!finalAlts && interim.trim()) finalAlts = [interim];
     if (!finalAlts || k !== cur) { if (k === cur && !best[k]) $('heard').textContent = ''; return; }
     let top = null;
     for (const h of finalAlts) { const a = align(target, h); if (!top || a.score > top.score) top = { ...a, heard: h.trim() }; }
