@@ -193,6 +193,13 @@ const Q = new URLSearchParams(location.search), G = (Q.get('g') || '').trim();
 const NUM = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 const norm = w => { w = w.toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9']/g, '').replace(/'/g, ''); return /^\d+$/.test(w) && +w <= 20 ? NUM[+w] : w; };
 const words = s => s.split(/\s+/).filter(Boolean);
+// Dòng chỉ có 1 chữ (như "Hello!") được ghép vào câu sau (hoặc câu trước nếu là dòng cuối) để đọc một lần
+function mergeShort(lines) {
+  const out = []; let carry = '';
+  for (const raw of lines) { const t = (carry ? carry + ' ' : '') + raw.trim(); if (!raw.trim()) continue; if (words(raw).length <= 1) { carry = t; continue; } out.push(t); carry = ''; }
+  if (carry) out.length ? out[out.length - 1] += ' ' + carry : out.push(carry);
+  return out;
+}
 function align(target, heard) {
   const a = words(target).map(norm), b = words(heard).map(norm).filter(Boolean);
   const n = a.length, m = b.length, dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
@@ -247,7 +254,7 @@ async function loadLessons() {
   try {
     const d = await api.get({ action: 'assignment', id: G }); if (!d.ok) throw new Error(d.error);
     if (!d.lesson) throw new Error('Bài đọc này đã bị xoá, em báo cô nhé');
-    lessons = [d.lesson]; L = null;
+    d.lesson.sentences = mergeShort(d.lesson.sentences); lessons = [d.lesson]; L = null;
     $('ctx').textContent = `Lớp ${d.assignment.cls} · ${lvName(d.assignment.level)}`;
     $('lessonSel').innerHTML = `<option value="${esc(d.lesson.id)}">${esc(d.lesson.title)}</option>`; $('lessonSel').disabled = true;
     $('loadMsg').textContent = ''; $('startBtn').disabled = false;
@@ -484,7 +491,7 @@ $('lessonList').onclick = async e => {
 };
 $('cancelEd').onclick = () => { editId = null; $('tTitle').value = $('tSent').value = ''; $('edHead').textContent = 'Thêm bài đọc vào kho'; $('cancelEd').classList.add('hide'); };
 $('saveL').onclick = async () => {
-  const title = $('tTitle').value.trim(), level = $('tLevel').value, sentences = $('tSent').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const title = $('tTitle').value.trim(), level = $('tLevel').value, sentences = mergeShort($('tSent').value.split('\n'));
   if (!title || !sentences.length) return toast('Nhập tên bài và ít nhất một câu');
   $('saveL').disabled = true;
   try { const d = await api.post({ action: 'saveLesson', pin: apin, id: editId, title, level, sentences }); if (!d.ok) throw new Error(d.error); toast('Đã lưu bài'); $('cancelEd').click(); adminLoad(apin); }
