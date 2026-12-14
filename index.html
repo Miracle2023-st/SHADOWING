@@ -108,8 +108,8 @@ td.n{text-align:right}
   <section id="create" class="hide">
     <div class="card">
       <h2>Giao bài cho lớp</h2>
-      <p class="mute">Chọn cấp độ, chọn bài đọc, gõ tên lớp rồi bấm Tạo link. Mỗi lần bấm là một link mới: một link gửi cho học sinh, một link để cô xem điểm của riêng lần giao bài này.</p>
-      <label>Cấp độ</label>
+      <p class="mute">Chọn cấp độ hoặc sách, chọn bài, gõ tên lớp rồi bấm Tạo link. Mỗi lần bấm là một link mới: một link gửi cho học sinh, một link để cô xem điểm của riêng lần giao bài này.</p>
+      <label>Cấp độ hoặc sách</label>
       <div class="row" id="lvBtns"></div>
       <label for="cLesson">Bài đọc</label>
       <select id="cLesson"><option>Đang tải…</option></select>
@@ -157,8 +157,8 @@ td.n{text-align:right}
       <div class="card">
         <h2 id="edHead">Thêm bài đọc vào kho</h2>
         <div class="row" style="align-items:flex-end">
-          <div style="flex:3 1 240px"><label for="tTitle">Tên bài</label><input id="tTitle" placeholder="Ví dụ: Daily routine"></div>
-          <div style="flex:1 1 160px"><label for="tLevel">Cấp độ</label><select id="tLevel"></select></div>
+          <div style="flex:3 1 240px"><label for="tTitle">Tên bài</label><input id="tTitle" placeholder="Ví dụ: Daily routine, hoặc Unit 3: My family – Bài 1"></div>
+          <div style="flex:1 1 160px"><label for="tLevel">Cấp độ / sách</label><select id="tLevel"></select></div>
         </div>
         <label for="tSent">Câu mẫu (mỗi dòng một câu hoặc một đoạn ngắn)</label>
         <textarea id="tSent" placeholder="I usually get up at six o'clock.&#10;She brushes her teeth after breakfast."></textarea>
@@ -373,8 +373,11 @@ $('submit').onclick = async () => {
 $('again').onclick = () => { stopRec(); $('practice').classList.add('hide'); $('finish').classList.add('hide'); $('pick').classList.remove('hide'); $('submit').textContent = 'Nộp bài cho cô'; loadLessons(); };
 
 // ---------- Cấp độ ----------
-const LEVELS = ['Pre-starters', 'Starters', 'Movers', 'Flyers', 'KET', 'PET'];
-const lvKey = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+const CAMBRIDGE = ['Pre-starters', 'Starters', 'Movers', 'Flyers', 'KET', 'PET'];
+const BOOKS = ['Everybody Up 0', 'Everybody Up 1', 'Kids Box 0', 'Kids Box 1', 'Kids Box 2'];
+const LEVELS = [...CAMBRIDGE, ...BOOKS];
+const byTitle = (a, b) => a.title.localeCompare(b.title, 'vi', { numeric: true });
+const lvKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const lvName = s => LEVELS.find(l => lvKey(l) === lvKey(s)) || s || '';
 const BASE = location.origin + location.pathname;
 const fmt = t => new Date(t).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
@@ -391,8 +394,9 @@ async function loadCreate() {
   renderLv(); renderMine();
 }
 function renderLv() {
-  $('lvBtns').innerHTML = LEVELS.map(l => { const n = allLessons.filter(x => lvKey(x.level) === lvKey(l)).length; return `<button class="${lvKey(l) === lvKey(curLv) ? 'pri' : ''}" data-lv="${esc(l)}">${esc(l)} <span style="opacity:.7">(${n})</span></button>`; }).join('');
-  const ls_ = allLessons.filter(x => lvKey(x.level) === lvKey(curLv));
+  const btn = l => { const n = allLessons.filter(x => lvKey(x.level) === lvKey(l)).length; return `<button class="${lvKey(l) === lvKey(curLv) ? 'pri' : ''}" data-lv="${esc(l)}">${esc(l)} <span style="opacity:.7">(${n})</span></button>`; };
+  $('lvBtns').innerHTML = `<div class="mute" style="width:100%">Cấp độ Cambridge</div>${CAMBRIDGE.map(btn).join('')}<div class="mute" style="width:100%;margin-top:6px">Theo sách</div>${BOOKS.map(btn).join('')}`;
+  const ls_ = allLessons.filter(x => lvKey(x.level) === lvKey(curLv)).sort(byTitle);
   $('cLesson').innerHTML = ls_.length ? ls_.map(l => `<option value="${esc(l.id)}">${esc(l.title)}</option>`).join('') : '<option value="">Cấp độ này chưa có bài</option>';
   preview();
 }
@@ -457,7 +461,7 @@ $('rReload').onclick = loadResults;
 
 // ---------- Quản trị ----------
 let apin = '', aData = { lessons: [], assignments: [], results: [] }, editId = null;
-$('tLevel').innerHTML = LEVELS.map(l => `<option>${esc(l)}</option>`).join('');
+$('tLevel').innerHTML = `<optgroup label="Cấp độ Cambridge">${CAMBRIDGE.map(l => `<option>${esc(l)}</option>`).join('')}</optgroup><optgroup label="Theo sách">${BOOKS.map(l => `<option>${esc(l)}</option>`).join('')}</optgroup>`;
 async function adminLoad(p) {
   $('aMsg').textContent = 'Đang kiểm tra…';
   try { const d = await api.get({ action: 'admin', pin: p }); if (!d.ok) throw new Error(d.error || 'Sai mã PIN'); aData = d; }
@@ -471,7 +475,7 @@ $('aGo').onclick = () => adminLoad($('aPin').value.trim());
 $('aPin').onkeydown = e => { if (e.key === 'Enter') $('aGo').click(); };
 $('aOut').onclick = () => { try { sessionStorage.removeItem('sh_apin'); } catch {} apin = ''; $('aPin').value = ''; $('aPanel').classList.add('hide'); $('aLogin').classList.remove('hide'); };
 function renderLessons() {
-  const groups = [...LEVELS.map(l => [l, aData.lessons.filter(x => lvKey(x.level) === lvKey(l))]), ['', aData.lessons.filter(x => !LEVELS.some(l => lvKey(l) === lvKey(x.level)))]].filter(g => g[1].length);
+  const groups = [...LEVELS.map(l => [l, aData.lessons.filter(x => lvKey(x.level) === lvKey(l)).sort(byTitle)]), ['', aData.lessons.filter(x => !LEVELS.some(l => lvKey(l) === lvKey(x.level)))]].filter(g => g[1].length);
   $('lessonList').innerHTML = groups.length ? groups.map(([lv, ls_]) => `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? esc(lv) : 'Chưa chọn cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b></div><div class="row"><button data-ed="${esc(l.id)}">Sửa</button><button data-del="${esc(l.id)}">Xoá</button></div></div>`).join('')).join('') : '<p class="mute">Kho chưa có bài nào.</p>';
 }
 function renderAssign() {
