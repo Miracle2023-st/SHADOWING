@@ -178,7 +178,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Version 9 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 10 · The Miracle</p>
 
 <script>
 {
@@ -244,13 +244,34 @@ function mergeShort(lines) {
   if (carry) out.length ? out[out.length - 1] += ' ' + carry : out.push(carry);
   return out;
 }
+// "You said": chữ đọc đúng hiện đúng như câu mẫu (colour's, What's), chữ sai giữ nguyên như máy nghe
+function saidText(disp, HW, A, BR, pairs, ok) {
+  // gom nhóm: chữ mẫu <-> chữ nghe được nối với nhau qua các cặp khớp
+  const groups = []; const gOfD = {}, gOfR = {};
+  for (const [ia, jb] of pairs) {
+    const ds = [...new Set(ia.map(x => A[x].d))], rs = [...new Set(jb.map(x => BR[x]))];
+    let g = [...ds.map(d => gOfD[d]), ...rs.map(r => gOfR[r])].find(x => x);
+    if (!g) { g = { ds: new Set(), rs: new Set() }; groups.push(g); }
+    for (const d of ds) { const o = gOfD[d]; if (o && o !== g) { o.ds.forEach(x => { g.ds.add(x); gOfD[x] = g; }); o.rs.forEach(x => { g.rs.add(x); gOfR[x] = g; }); o.dead = true; } g.ds.add(d); gOfD[d] = g; }
+    for (const r of rs) { const o = gOfR[r]; if (o && o !== g) { o.ds.forEach(x => { g.ds.add(x); gOfD[x] = g; }); o.rs.forEach(x => { g.rs.add(x); gOfR[x] = g; }); o.dead = true; } g.rs.add(r); gOfR[r] = g; }
+  }
+  const clean = w => w.replace(/^[^A-Za-z0-9'’]+|[^A-Za-z0-9'’]+$/g, '');
+  const out = [], done = new Set();
+  HW.forEach((w, r) => {
+    const g = gOfR[r];
+    if (g && !g.dead && [...g.ds].every(d => ok[d])) { if (!done.has(g)) { done.add(g); [...g.ds].sort((a, b) => a - b).forEach(d => out.push(clean(disp[d]))); } }
+    else out.push(w);
+  });
+  return out.filter(Boolean).join(' ');
+}
 function align(target, heard) {
   const disp = words(target), A = [];
   disp.forEach((w, d) => {
     const name = /^[A-Z][a-z]/.test(w) && d > 0 && !/[.!?:]$/.test(disp[d - 1]); // tên riêng giữa câu
     units(w).forEach(k => A.push({ k, d, name }));
   });
-  const B = words(heard).flatMap(units).filter(Boolean);
+  const HW = words(heard), B = [], BR = []; // BR: chữ gốc của từng đơn vị nghe được
+  HW.forEach((w, r) => units(w).forEach(u => { if (u) { B.push(u); BR.push(r); } }));
   const n = A.length, m = B.length;
   const eq = (a, b) => a.k === b || (a.name && b.length > 1 && nameKey(a.k) === nameKey(b));
   // dp[i][j] = số đơn vị khớp nhiều nhất từ A[i..], B[j..]
@@ -263,15 +284,15 @@ function align(target, heard) {
     if (i + 1 < n && join2(A[i].k, A[i + 1].k) === B[j] && 2 + dp[i + 2][j + 1] > best) { best = 2 + dp[i + 2][j + 1]; h = 5; }
     dp[i][j] = best; how[i][j] = h;
   }
-  const hit = new Array(n).fill(false); let i = 0, j = 0;
+  const hit = new Array(n).fill(false), pairs = []; let i = 0, j = 0; // pairs: [các đơn vị mẫu, các đơn vị nghe] khớp nhau
   while (i < n && j < m) { const h = how[i][j];
     if (h === 1) i++; else if (h === 2) j++;
-    else if (h === 3) { hit[i] = true; i++; j++; } else if (h === 4) { hit[i] = true; i++; j += 2; } else { hit[i] = hit[i + 1] = true; i += 2; j++; } }
+    else if (h === 3) { hit[i] = true; pairs.push([[i], [j]]); i++; j++; } else if (h === 4) { hit[i] = true; pairs.push([[i], [j, j + 1]]); i++; j += 2; } else { hit[i] = hit[i + 1] = true; pairs.push([[i, i + 1], [j]]); i += 2; j++; } }
   A.forEach((a, x) => { if (a.k === 'oclock') hit[x] = true; }); // 7:00 = 7 o'clock = 7
   const has = disp.map((_, d) => A.some(a => a.d === d));
   const ok = disp.map((_, d) => !has[d] || A.every((a, x) => a.d !== d || hit[x]));
   const total = has.filter(Boolean).length || 1;
-  return { ok, score: Math.round(100 * ok.filter((v, d) => v && has[d]).length / total) };
+  return { ok, score: Math.round(100 * ok.filter((v, d) => v && has[d]).length / total), said: saidText(disp, HW, A, BR, pairs, ok) };
 }
 
 // ---------- Giọng đọc mẫu ----------
@@ -438,7 +459,7 @@ function finish(id) {
   const k = cur, target = L.sentences[k], heard = (acc + ' ' + sess).trim();
   recUI('idle');
   if (!heard) { $('heard').textContent = 'I could not hear you. Tap Read and speak a bit louder, or go to the next sentence.'; return; }
-  const top = { ...align(target, heard), heard };
+  const al = align(target, heard), top = { ok: al.ok, score: al.score, heard: al.said || heard };
   if (!best[k] || top.score >= best[k].score) best[k] = top;
   show(); paint(target, top.ok); $('heard').textContent = 'You said: “' + heard + '”';
   $('score').textContent = top.score; feedback(top, true); $('res').classList.remove('hide');
