@@ -172,7 +172,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 5 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 6 · The Miracle</p>
 
 <script>
 {
@@ -219,6 +219,7 @@ function align(target, heard) {
 let voice = null, voices = [];
 // Ưu tiên giọng tự nhiên (Neural/Natural/Premium/Enhanced) có ngữ điệu lên xuống
 const vScore = v => { const n = v.name; let x = 0;
+  if (/Thomas/i.test(n) && /natural|neural|online/i.test(n)) x += 200;
   if (/natural|neural|online/i.test(n)) x += 60; if (/premium|enhanced|siri/i.test(n)) x += 50;
   if (/Google US English|Google UK English/i.test(n)) x += 40; if (/Samantha|Ava|Allison|Zoe|Evan|Nathan|Aria|Jenny|Guy|Libby|Sonia/i.test(n)) x += 25;
   if (/en[-_]US/i.test(v.lang)) x += 10; else if (/en[-_]GB/i.test(v.lang)) x += 6;
@@ -230,7 +231,7 @@ function pickVoice() {
   voice = voices.find(v => v.name === saved) || voices[0] || null;
   $('voiceSel').innerHTML = voices.map(v => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))} (${esc(v.lang)})</option>`).join('');
   if (voice) $('voiceSel').value = voice.name;
-  $('voiceRow').classList.toggle('hide', voices.length < 2);
+  $('voiceRow').classList.toggle('hide', voices.length < 2 || !!(L && AUDIO[L.id]));
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 $('voiceSel').onchange = () => { voice = voices.find(v => v.name === $('voiceSel').value) || voice; ls.set('sh_voice', voice ? voice.name : ''); say('Hello! This is how I sound.'); };
@@ -274,6 +275,8 @@ $('startBtn').onclick = () => {
 };
 
 function show() {
+  if (player) { player.pause(); player = null; }
+  $('voiceRow').classList.toggle('hide', voices.length < 2 || !!AUDIO[L.id]);
   const s = L.sentences[cur], b = best[cur];
   $('num').textContent = `${cur + 1}/${L.sentences.length}`;
   $('prog').innerHTML = L.sentences.map((_, k) => `<button class="dot${k === cur ? ' cur' : ''}${best[k] ? (best[k].score >= 80 ? ' good' : ' low') : ''}" data-k="${k}" aria-label="Câu ${k + 1}">${k + 1}</button>`).join('');
@@ -291,8 +294,21 @@ const tipFor = b => b.score === 100 ? 'Tuyệt vời! Em đọc đúng hết cá
 
 $('prog').onclick = e => { const k = e.target.closest('.dot')?.dataset.k; if (k != null) { stopRec(); cur = +k; show(); } };
 $('sent').onclick = e => { const w = e.target.closest('.w.bad'); if (w) say(w.dataset.w, 0.8); };
-$('listen').onclick = () => say(L.sentences[cur]);
-$('slow').onclick = () => say(L.sentences[cur], 0.78);
+// Giọng đọc mẫu thu sẵn (Thomas – Luvvoice): audio/<id bài>/<số câu>.mp3, danh sách trong audio/index.json
+let AUDIO = {}, player = null;
+fetch('audio/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { AUDIO = j || {}; }).catch(() => {});
+function playModel(rate) {
+  const k = cur, n = AUDIO[L.id];
+  try { speechSynthesis.cancel(); } catch {}
+  if (player) { player.pause(); player = null; }
+  if (n && k < n) {
+    player = new Audio(`audio/${encodeURIComponent(L.id)}/${k + 1}.mp3`);
+    player.playbackRate = rate; player.preservesPitch = true;
+    player.play().catch(() => say(L.sentences[k], rate * 0.95));
+  } else say(L.sentences[k], rate * 0.95);
+}
+$('listen').onclick = () => playModel(1);
+$('slow').onclick = () => playModel(0.8);
 $('prev').onclick = () => { stopRec(); if (cur > 0) { cur--; show(); } };
 $('next').onclick = () => { stopRec(); if (cur < L.sentences.length - 1) { cur++; show(); } else $('finish').scrollIntoView({ behavior: 'smooth' }); };
 
@@ -352,7 +368,7 @@ $('recBtn').onclick = () => {
     stopTimer = setTimeout(() => finish(id), 1800); // phòng khi máy không báo kết thúc
     return;
   }
-  try { speechSynthesis.cancel(); } catch {}
+  try { speechSynthesis.cancel(); } catch {} if (player) { player.pause(); player = null; }
   const id = ++session; acc = ''; sess = ''; wantStop = false; finished = false; startedAt = Date.now(); listening = true;
   recUI('listen'); $('heard').textContent = 'Đang nghe… em cứ đọc hết câu rồi bấm Đọc xong.';
   try { startSession(id); } catch { session++; listening = false; recUI('idle'); toast('Không bật được micro, em thử lại nhé'); }
