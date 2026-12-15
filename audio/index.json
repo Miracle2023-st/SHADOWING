@@ -1,4 +1,33 @@
 {
+"b00p9ju2o": [
+"What's she doing?",
+"She's eating fish in the kitchen.",
+"What are they doing?",
+"They're watching TV in the living room.",
+"Is he reading?",
+"No, he isn't. He's sleeping.",
+"Grandma is sitting on the sofa."
+],
+"b0nq0eljx": [
+"It's a cat. It's small.",
+"They're horses. They're big.",
+"The dog is big and dirty.",
+"One mouse, two mice.",
+"My pet is a fish.",
+"It's orange and white."
+],
+"b10ehlfi0": [
+"A book and a pen.",
+"A pencil and an eraser.",
+"A chair and a table.",
+"Six books on the table."
+],
+"b20hdj5qy": [
+"My head and my arms.",
+"My hands and my legs.",
+"My eyes and my mouth.",
+"A tree, some wood, a house."
+],
 "b2637f37ff": [
 "This is my family.",
 "This is my dad.",
@@ -38,12 +67,12 @@
 ],
 "b2637f3804": [
 "I have a very supportive family, and we get along really well.",
-"There are four of us at home—my parents, my younger sister, and me.",
+"There are four of us at home\u2014my parents, my younger sister, and me.",
 "Although my sister and I occasionally argue over small things, we are actually very close and always look out for each other.",
 "Outside of family, my friends play a huge role in my life.",
 "My closest friend is Emma, whom I met three years ago in an English club.",
 "What I appreciate most about her is that she is a great listener and always gives me honest advice whenever I feel stressed.",
-"We usually catch up at a local café on weekends to share stories and relax."
+"We usually catch up at a local caf\u00e9 on weekends to share stories and relax."
 ],
 "b2637f3805": [
 "This is my house.",
@@ -303,9 +332,488 @@
 "One of my most memorable trips was visiting an old town by the river last summer, where we stayed in a charming homestay and explored the ancient streets by bicycle at night.",
 "In the future, I hope to travel abroad to practice my English and experience life in another country."
 ],
+"b2swtcxrd": [
+"Hello! My name's Tom.",
+"What's your name?",
+"My name's Lucy.",
+"How old are you?",
+"I'm six.",
+"Goodbye, Tom!"
+],
+"b2vse7dmq": [
+"What is it?",
+"It's a ball.",
+"It's a doll.",
+"It's a train.",
+"I have a pen and a yo-yo.",
+"Goodbye, Jen!"
+],
+"b3e0eta2t": [
+"What can you do?",
+"I can swim and ride a bike.",
+"I can't play the piano.",
+"Can you play the guitar?",
+"Yes, I can.",
+"Ben can play football.",
+"Fish can swim, but they can't sing."
+],
+"b3nev9tnn": [
+"Ten, pen, red, bed.",
+"Cats, dogs, horses.",
+"A mouse, two mice.",
+"My pet has a red bed."
+],
+"b3unjlj0z": [
+"My eyes and my ears.",
+"My nose and my mouth.",
+"My face and my hair.",
+"Head, shoulders, knees and toes."
+],
+"b3yj2xf09": [
+"Red and blue.",
+"Yellow and green.",
+"Orange and purple.",
+"Pink and brown."
+],
+"b47wmw2af": [
+"Ears and eyes.",
+"Mouth and nose.",
+"Hands and feet.",
+"Arms and legs."
+],
+"b4o5w0pg2": [
+"What are you doing?",
+"I'm driving a red bus.",
+"I'm flying a plane.",
+"I'm riding a motorbike.",
+"It's a ball for football.",
+"It's a racket for tennis."
+],
+"b4xpbw20g": [
+"Sun and shoe.",
+"Sea and she.",
+"A sock in a shop.",
+"She sells shoes by the sea."
+],
+"b55h4ejwr": [
+"One, two, three.",
+"Four, five, six.",
+"Seven, eight, nine, ten.",
+"Two red balls."
+],
+"b5azhinnn": [
+"Cake and ice cream.",
+"Apples and bananas.",
+"Kiwis and burgers.",
+"Chocolate and sweets."
+],
+"b5x9uj0ur": [
+"The beach and the sea.",
+"The mountains and the river.",
+"Shells and sand.",
+"The sun and the sky."
+],
+"b63tpdeu4": [
+"A bed and a sofa.",
+"A door and a window.",
+"The kitchen and the bedroom.",
+"In, on and under."
+],
+"b6g0vcc7b": [
+"What's this?",
+"It's an eraser.",
+"It's a square.",
+"Pass me the book, please.",
+"Here you are.",
+"Thank you.",
+"Six pencils and two books."
+],
+"b6odnme8y": [
+"She's wearing a pink dress and black shoes.",
+"He's wearing a hat and sunglasses.",
+"Is he wearing jeans?",
+"Yes, he is.",
+"Who is it?",
+"It's my friend Kate."
+],
+"b6oua539o": [
+"Who's this?",
+"This is my sister.",
+"She's six.",
+"This is my grandfather.",
+"I like pizza and juice.",
+"Do you like cake?",
+"Yes, I do."
+],
+"b6wj92bjl": [
+"Three, green, tree, see.",
+"A sheep and a ship.",
+"Thirteen and thirty.",
+"I can see three green trees."
+],
+"b6wkat0yi": [
+"Mother and father.",
+"Sister and brother.",
+"Grandmother and grandfather.",
+"Happy and sad, old and young."
+],
+"b6z7s699b": [
+"Elephants have got big ears.",
+"Have they got tails?",
+"Yes, they have.",
+"Giraffes have got long legs.",
+"How many legs have they got?",
+"They've got four legs.",
+"Snakes haven't got legs."
+],
+"b7lgbcr34": [
+"Touch your nose.",
+"Clap your hands.",
+"Stomp your feet.",
+"I can clap my hands.",
+"I can shake my legs.",
+"I can jump and dance."
+],
+"b7ukb9d7l": [
+"Nine, ten, eleven, twelve.",
+"A game and a kite.",
+"A puzzle and a card.",
+"Marbles and a ball."
+],
+"b80nojyz5": [
+"Touch your head.",
+"I've got two arms.",
+"I've got two hands.",
+"I've got two brown eyes.",
+"My robot has got four arms.",
+"It's my turn."
+],
+"b828lbdd7": [
+"How are you?",
+"I'm fine, thank you.",
+"Who's that?",
+"He's Ben. He's seven.",
+"She's Kate. She's six.",
+"One and two is three.",
+"Three pens and four pencils."
+],
+"b85fnrcor": [
+"Hello! Goodbye!",
+"One, two, three, four, five, six.",
+"Count to six with me.",
+"Six, five, four, three, two, one."
+],
+"b8fyleyxd": [
+"Chicken, chips, lunch.",
+"Chips and a ship.",
+"A chair in the kitchen.",
+"Lunch is chicken and chips."
+],
+"b8h8771dj": [
+"My arm and my hand.",
+"My leg and my foot.",
+"My fingers and my toes.",
+"My eyes, my nose, my mouth."
+],
+"b8nz875n3": [
+"A lamp and a clock.",
+"A mirror and a phone.",
+"A bath and a sofa.",
+"A mat and a picture."
+],
+"b8thxxeqs": [
+"What are you doing?",
+"I'm catching a ball.",
+"The baby's sleeping.",
+"Dad's cleaning the car.",
+"Lucy's kicking a ball.",
+"Grandpa's reading a book on the sofa."
+],
+"b9212ul27": [
+"A cow and a goat.",
+"A sheep and a duck.",
+"A spider and a lizard.",
+"A frog in the pond."
+],
+"b9dpwv2hx": [
+"Ten, train, table.",
+"Doll, dog, desk.",
+"A ball and a doll.",
+"My favourite toy is a computer."
+],
+"b9gckvedw": [
+"A bird and a fish.",
+"A dog and a cat.",
+"A frog and a tiger.",
+"A small green frog."
+],
+"b9kihavad": [
+"Birthday, girl, bird.",
+"Purple, burger, nurse.",
+"The girl has a purple bird.",
+"It's my birthday party!"
+],
+"b9uwc73py": [
+"Cake and milk.",
+"Chips and eggs.",
+"Fruit and tomatoes.",
+"A big red tomato."
+],
+"bayjaqe1w": [
+"Where do you want to go on holiday?",
+"I want to go to the mountains.",
+"I want to go to the beach.",
+"There are three shells on the sand.",
+"My brother is swimming in the sea.",
+"I'm wearing my sunglasses. Hooray!"
+],
+"bb93izyae": [
+"I'm a fish.",
+"I can swim.",
+"I can't fly.",
+"I'm a bird. I can fly.",
+"Can you jump?",
+"Yes, I can.",
+"The cat is under the bed."
+],
+"bbsaasbhb": [
+"There are twenty desks.",
+"There isn't a television.",
+"Is there a ruler on the desk?",
+"Yes, there is.",
+"How many books are there?",
+"There are fifteen books in the bookcase."
+],
+"bc1tz7yij": [
+"A flower and a tree.",
+"A rock and a river.",
+"A frog and a turtle.",
+"Ride a bike, fly a kite."
+],
+"bc2gisqzp": [
+"What can you see?",
+"I can see a tree.",
+"I can see three frogs.",
+"I can see a green turtle.",
+"I can ride a bike.",
+"I can't fly a kite."
+],
+"bcfqdhzc4": [
+"Is this watch yours?",
+"Yes, it's mine.",
+"Is that hat yours?",
+"No, it isn't.",
+"There's a lamp next to my bed.",
+"The clock is on the wall."
+],
+"bcp9g704j": [
+"A balloon and a ball.",
+"A doll and a yo-yo.",
+"A train and a boat.",
+"A jet and a car."
+],
+"bcrrkd70v": [
+"I like cake.",
+"I don't like tomatoes.",
+"Do you like milk?",
+"Yes, I do.",
+"Do you like eggs?",
+"No, I don't.",
+"The cake is on the table."
+],
+"bcxax6toj": [
+"What's for dinner?",
+"Can I have some chicken and rice, please?",
+"Here you are.",
+"Can I have some milk, please?",
+"Milk is good for you.",
+"Thank you. It's yummy!"
+],
+"bdqf5t3c0": [
+"How many balls?",
+"Six balls.",
+"Three yellow balloons.",
+"Two blue boats.",
+"How old are you?",
+"I'm five."
+],
+"bf1pymq3h": [
+"A kite and a camera.",
+"A watch and a game.",
+"A board game and a ball.",
+"This, that, these, those."
+],
+"bfnyk258g": [
+"Badminton and baseball.",
+"Hockey and table tennis.",
+"Painting and singing.",
+"Swimming and dancing."
+],
+"bghklxykd": [
+"The hall and the kitchen.",
+"The bedroom and the bathroom.",
+"The living room and the dining room.",
+"Watch TV and have a bath."
+],
+"bgmm0qwec": [
+"Where's Lucy?",
+"She's in the kitchen.",
+"Where's Tom?",
+"He's in the bedroom.",
+"The robot is under the bed.",
+"The red ball is on the sofa."
+],
+"bgxaxi712": [
+"Dad, Ben, Jill, Tom, Mum.",
+"A map, a bed, a hill.",
+"A hot bus to the beach.",
+"Mum and Dad sit in the sun."
+],
+"bh9h8tb8p": [
+"Pen, pencil, pink.",
+"Book, blue, bag.",
+"He's Ben. She's Kate.",
+"A pink pen in a blue bag."
+],
+"bhojnm3mv": [
+"That's a new bike.",
+"Is that car fast?",
+"Yes, it is.",
+"Are those trains noisy?",
+"No, they aren't.",
+"I have a small red ball.",
+"This doll is old."
+],
+"bhvhrm6q0": [
+"I've got black hair and brown eyes.",
+"Have you got big ears?",
+"No, I haven't.",
+"Have you got a small nose?",
+"Yes, I have.",
+"My dog's got big brown eyes."
+],
+"bi15o6cds": [
+"A ball and a doll.",
+"A car and a bike.",
+"A kite and a robot.",
+"Orange, green and pink."
+],
+"bi721x8gl": [
+"Milk and water.",
+"Bread and candy.",
+"Rice and beans.",
+"Chicken and fish."
+],
+"bid07url2": [
+"A cat and a dog.",
+"A bird and a rabbit.",
+"A goat and a duck.",
+"A cow and a horse."
+],
+"bify272vu": [
+"Dog, socks, frog, box.",
+"Skirt and trousers.",
+"Shoes and a T-shirt.",
+"The frog has got red socks."
+],
+"biiutq8hi": [
+"Duck, bus, run, sun.",
+"A boat and a plane.",
+"Flying and driving.",
+"Mum is running to the bus."
+],
+"bioe9qf8s": [
+"Hi! I'm Jen.",
+"What's your name?",
+"My name is Leo.",
+"I have a pencil.",
+"I have paper and glue.",
+"I have a crayon and a marker."
+],
+"biwr0pa4j": [
+"Six, seven, Sam, Sue.",
+"Five, six, eight, nine.",
+"Purple and orange.",
+"Seven snakes say hello."
+],
+"biza28w5e": [
+"A pen and a pencil.",
+"An eraser and a ruler.",
+"A book and a notebook.",
+"A desk and a chair.",
+"A backpack and a pencil case."
+],
+"bj2imenc7": [
+"This is my sister. Her name's Lily.",
+"She's ten.",
+"Who's he?",
+"He's my brother. He's seven.",
+"The ball is under the chair.",
+"Grandpa's got a grey hat."
+],
+"bjdx8budi": [
+"A book and a pencil.",
+"A bag and an eraser.",
+"A chair and a table.",
+"A circle, a square and a triangle."
+],
+"bjlp73lbu": [
+"Old and new.",
+"Big and small.",
+"Long and short.",
+"Fast and slow.",
+"Noisy and quiet."
+],
+"bkefiv2up": [
+"How old are you?",
+"I'm seven.",
+"How many marbles do you have?",
+"I have twelve marbles.",
+"Here's a card for you.",
+"Thank you! It's a pink card.",
+"Happy birthday!"
+],
+"bkn5io0vc": [
+"Brown, town, cow, now.",
+"A mouse in the house.",
+"The cow is out now.",
+"A brown house in the town."
+],
+"bkyv3gfyj": [
+"Walk and run.",
+"Skip and jump.",
+"Swim and dance.",
+"Wink and sing."
+],
+"bl4n9u8xi": [
+"Swim and sing.",
+"Ride a bike.",
+"Play football and tennis.",
+"Play the guitar and the piano."
+],
+"blb9grg1i": [
+"Do you like playing badminton?",
+"Yes, I do.",
+"I love playing hockey.",
+"I don't like playing the guitar.",
+"Anna and Ben like painting.",
+"I like swimming in the sea."
+],
+"blgsfdbrs": [
+"Spider, spoon, star, stop.",
+"Stop and look!",
+"A spider on a spoon.",
+"Stop! I can see a star."
+],
+"bmuwwshzv": [
+"Chicken and rice.",
+"Bread and juice.",
+"Carrots and peas.",
+"Fish and potatoes."
+],
 "bmxif6bsq": [
 "On a typical weekday, my daily routine starts pretty early. I usually wake up around 6:30 a.m., get out of bed, and brush my teeth before having a quick breakfast with my family. After that, I pack my bag and head to school or work by around 7:30 a.m.",
-"My mornings are usually quite busy with classes or meetings, and I have lunch around noon. In the afternoon, I try to stay focused so I don't have too much work left over for the evening. When I get home at around 5:30 p.m., I take a short break to relax—sometimes I go for a walk or listen to music to clear my head.",
+"My mornings are usually quite busy with classes or meetings, and I have lunch around noon. In the afternoon, I try to stay focused so I don't have too much work left over for the evening. When I get home at around 5:30 p.m., I take a short break to relax\u2014sometimes I go for a walk or listen to music to clear my head.",
 "Dinner is usually at 7:00 p.m., and afterward I spend an hour or two studying, checking messages, or preparing for the next day. Before going to sleep around 10:30 p.m., I like to read a few pages of a book or watch a short video to wind down. On weekends, my routine is much more relaxed because I wake up later and spend time on my hobbies."
 ],
 "bmxii70ti": [
@@ -337,5 +845,338 @@
 ],
 "bmxiia9lq": [
 "On weekdays, my day usually begins around seven o'clock. I get up, have a shower, and eat breakfast before leaving for school at seven forty-five. My classes finish at around four o'clock in the afternoon. When I get home, I have a snack, rest for a little while, and then spend an hour doing my homework. In the evening, we have dinner together, and I often listen to music or chat with my family before going to bed at ten. At weekends, I get up later and have more free time to go out with friends."
+],
+"bndly1cjt": [
+"Six, fish, pink, big.",
+"Six and feet.",
+"A big pink hippo.",
+"The snake is in the river."
+],
+"bnoa8ntzy": [
+"Would you like some watermelon?",
+"Yes, please.",
+"Would you like some lemonade?",
+"No, thank you.",
+"Can I have some cake, please?",
+"Here you are. Happy birthday!",
+"Thank you! I'm eight today."
+],
+"bo3i3ycrk": [
+"Red, blue and yellow.",
+"Black, brown and white.",
+"A red bag.",
+"A yellow pencil."
+],
+"boc2y7e4t": [
+"Blue, ruler, glue, June.",
+"Running and swimming.",
+"Throw the blue ball.",
+"My cousin has a blue ruler."
+],
+"bof02wyie": [
+"A monkey and an elephant.",
+"A tiger and a bear.",
+"A lion and a zebra.",
+"A snake and a penguin."
+],
+"bouxjq6pc": [
+"This is my mother. She's beautiful.",
+"This is my grandfather. He's old.",
+"Who's that?",
+"That's my sister. She's happy.",
+"My brother is young.",
+"His favourite toy is a train."
+],
+"bp4h6s1f2": [
+"Where's the car?",
+"It's here.",
+"Where's the robot?",
+"The robot isn't here.",
+"It's an orange kite.",
+"Here's a pink ball for you.",
+"Thank you."
+],
+"bp8opluf1": [
+"What color is it?",
+"It's red.",
+"It's a blue ball.",
+"It's a pink balloon.",
+"I have a green crayon.",
+"How are you?",
+"I'm fine, thank you."
+],
+"bpmh34eer": [
+"What's this?",
+"This is my hand.",
+"What are these?",
+"These are my fingers.",
+"I have ten toes.",
+"I wash my face.",
+"I brush my teeth."
+],
+"bpucx36hn": [
+"Bike, kite, like, nine.",
+"Fly, my, ice cream.",
+"Burger and chocolate.",
+"I like my nine kites."
+],
+"bq8i102wj": [
+"The hospital is behind the park.",
+"Where's the red car?",
+"It's in front of the caf\u00e9.",
+"The park is next to the hospital.",
+"The bike is between the caf\u00e9 and the shop.",
+"I live in a flat in the town."
+],
+"bqbk8rruy": [
+"Green, grey, brown.",
+"Brother, frog, friend.",
+"Eyes, ears, knees and toes.",
+"My friend has a green frog."
+],
+"bqo6ve8gl": [
+"What is it?",
+"It's an eraser.",
+"Is it a notebook?",
+"No, it isn't. It's a book.",
+"I have a red pencil case.",
+"How are you?",
+"I'm fine, thank you."
+],
+"bqshysgbw": [
+"Play, day, say, grey.",
+"Five and seven.",
+"Let's play all day!",
+"Grandpa likes grey trains."
+],
+"bqwl167va": [
+"This is my pencil.",
+"That's your bag.",
+"Whose is this kite?",
+"It's Tom's.",
+"Whose are these shoes?",
+"They're Sam's."
+],
+"brdpoijpw": [
+"A cousin and a baby.",
+"Kick, throw and catch.",
+"Run, jump and swim.",
+"Clean, sleep and read."
+],
+"breu6vjvj": [
+"I love goats.",
+"So do I.",
+"I don't like spiders.",
+"There are three sheep next to the cow.",
+"Colour the goat brown.",
+"The duck is swimming in the water."
+],
+"brzjlywl5": [
+"Horse, hall, house.",
+"Happy hippo, hair.",
+"Bathroom, bedroom, kitchen.",
+"The hippo is happy in the house."
+],
+"brzwpyxwo": [
+"What colour is it?",
+"It's brown.",
+"It's a black chair.",
+"It's a white book.",
+"What's your favourite colour?",
+"My favourite colour is blue."
+],
+"bs3xg7ekx": [
+"Mother and father.",
+"Brother and sister.",
+"Grandmother and grandfather.",
+"Juice, pizza and cake."
+],
+"bscq5dxqu": [
+"Boat, coat, phone, home.",
+"My nose is cold.",
+"Go home on the boat.",
+"Put your coat on the sofa."
+],
+"bshqeuwyt": [
+"Paint and paper.",
+"Chalk and yarn.",
+"Glue and tape.",
+"White, black and gray."
+],
+"bswntf3cs": [
+"What is it?",
+"It's a rabbit.",
+"How many cats?",
+"Two cats.",
+"Three brown dogs.",
+"Five yellow ducks."
+],
+"btfpqbgcy": [
+"Sing, ring, king, long.",
+"Singing a long song.",
+"The king can sing.",
+"I love painting and singing."
+],
+"btswnxez0": [
+"A desk and a board.",
+"A ruler and a bookcase.",
+"A cupboard and a computer.",
+"Thirteen, fourteen, fifteen, twenty."
+],
+"bu1yxundc": [
+"Hello, I'm Anna. I'm six.",
+"What's your name?",
+"My name's Ben.",
+"How old are you?",
+"I'm seven.",
+"What colour's the pencil?",
+"It's purple."
+],
+"bu2d533ie": [
+"Five, kite, bike, fly.",
+"My kite can fly.",
+"I like my bike.",
+"Five white kites in the sky."
+],
+"bu7l7v5hk": [
+"Grey and purple.",
+"Pink and orange.",
+"Grandma and Grandpa.",
+"Black, white and brown."
+],
+"buysn9q34": [
+"Jeans and a dress.",
+"A hat and a handbag.",
+"Sunglasses and a shirt.",
+"A jacket and a coat."
+],
+"bvfg7fl5h": [
+"Lily, blue, play, lion.",
+"Ball and football.",
+"I can, I can't.",
+"Lily can play football."
+],
+"bvnxb1fs1": [
+"I like ice cream.",
+"I don't like kiwis.",
+"Do you like chocolate?",
+"Yes, I do.",
+"Do you like snakes?",
+"No, I don't!",
+"I can see three apples on the table."
+],
+"bvsp26e9o": [
+"Cake and lemonade.",
+"Sausages and burgers.",
+"A watermelon and sweets.",
+"Balloons and presents."
+],
+"bvuku8rqt": [
+"A ball and a bike.",
+"A car and a doll.",
+"A train and a computer.",
+"In, on and under."
+],
+"bvy6e2mmc": [
+"What's this?",
+"This is yarn.",
+"What color is it?",
+"It's gray.",
+"Blue and yellow make green.",
+"Red and white make pink.",
+"Let's share the paint."
+],
+"bw30mayw8": [
+"Shoes and socks.",
+"A skirt and a jacket.",
+"A T-shirt and trousers.",
+"A pair of shoes."
+],
+"bwbqqjy90": [
+"I can jump.",
+"Can you swim?",
+"Yes, I can.",
+"Can you wink?",
+"No, I can't.",
+"A duck can swim.",
+"A bird can sing."
+],
+"bwh5r67v8": [
+"Paper and glue.",
+"Scissors and paint.",
+"A pencil and a pen.",
+"A crayon and a marker."
+],
+"bx9tdqcc9": [
+"He's got a blue T-shirt.",
+"He hasn't got a jacket.",
+"She's got red trousers and black shoes.",
+"Have you got a green skirt?",
+"No, I haven't.",
+"Crocodiles live in the river."
+],
+"bxg81jkre": [
+"Where is the monkey?",
+"It's in the tree.",
+"Where are the snakes?",
+"They're on the rock.",
+"Can penguins swim?",
+"Yes, they can.",
+"Can elephants fly?",
+"No, they can't."
+],
+"bxvyccqzn": [
+"Sad, happy, cat, dad.",
+"Mother, father, brother.",
+"My dad has a black cat.",
+"Grandfather is happy."
+],
+"by82zwilw": [
+"A cat and a dog.",
+"A horse and a mouse.",
+"A bird and a fish.",
+"Big and small, clean and dirty."
+],
+"byehswjqs": [
+"A bus and a boat.",
+"A ship and a plane.",
+"A lorry and a motorbike.",
+"A helicopter in the sky."
+],
+"bygfnp0x1": [
+"What's your favourite toy?",
+"My favourite toy is a red bike.",
+"Where's the car?",
+"It's under the table.",
+"Is the doll on the chair?",
+"Yes, it is.",
+"Is the train in the bag?",
+"No, it isn't."
+],
+"bza1dnnp4": [
+"I like milk.",
+"Do you like rice?",
+"Yes, I do.",
+"Do you like fish?",
+"No, I don't.",
+"I like bread and chicken."
+],
+"bzeyw0xn1": [
+"A tiger and a snake.",
+"A hippo and a monkey.",
+"A giraffe and an elephant.",
+"A big crocodile."
+],
+"bzlia0jau": [
+"A park and a shop.",
+"A hospital and a caf\u00e9.",
+"A street and a flat.",
+"Next to, between, behind, in front of."
+],
+"bzlqtoaz4": [
+"One, two, three, four, five.",
+"Six, seven, eight, nine, ten.",
+"Red, yellow, green and blue.",
+"Purple, orange and pink."
 ]
 }
