@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shadowing Practice</title>
-<meta name="description" content="Nghe câu mẫu tiếng Anh, đọc theo, trang tự chấm từng từ và tô đỏ chỗ chưa đúng. Cô chọn cấp độ và bài, tạo link riêng cho lớp; mỗi link xem điểm chỉ hiện điểm của đúng lần giao bài đó.">
+<meta name="description" content="Listen, read aloud and get a score for every word. Shadowing practice from The Miracle.">
+<meta property="og:title" content="Shadowing Practice · The Miracle">
+<meta property="og:description" content="Listen, read aloud and get a score for every word.">
+<script>if (/[?&]g=/.test(location.search)) document.documentElement.classList.add('stu');</script>
+<style>.stu #nav{display:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -166,7 +170,7 @@ td.n{text-align:right}
       <div class="card">
         <h2 id="edHead">Thêm bài đọc vào kho</h2>
         <div class="row" style="align-items:flex-end">
-          <div style="flex:3 1 240px"><label for="tTitle">Tên bài</label><input id="tTitle" placeholder="Ví dụ: Daily routine, hoặc Unit 3: My family – Bài 1"></div>
+          <div style="flex:3 1 240px"><label for="tTitle">Tên bài</label><input id="tTitle" placeholder="Ví dụ: Daily routine, hoặc Unit 3: My family – Lesson 1: Vocabulary"></div>
           <div style="flex:1 1 160px"><label for="tLevel">Cấp độ / sách</label><select id="tLevel"></select></div>
         </div>
         <label for="tSent">Câu mẫu (mỗi dòng một câu hoặc một đoạn ngắn)</label>
@@ -178,7 +182,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Version 10 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 11 · The Miracle</p>
 
 <script>
 {
@@ -461,7 +465,7 @@ function finish(id) {
   if (!heard) { $('heard').textContent = 'I could not hear you. Tap Read and speak a bit louder, or go to the next sentence.'; return; }
   const al = align(target, heard), top = { ok: al.ok, score: al.score, heard: al.said || heard };
   if (!best[k] || top.score >= best[k].score) best[k] = top;
-  show(); paint(target, top.ok); $('heard').textContent = 'You said: “' + heard + '”';
+  show(); paint(target, top.ok); $('heard').textContent = 'You said: “' + top.heard + '”';
   $('score').textContent = top.score; feedback(top, true); $('res').classList.remove('hide');
   if (best[k] !== top) $('tip').append(` (Your best: ${best[k].score})`);
 }
