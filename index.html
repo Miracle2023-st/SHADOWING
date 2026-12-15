@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luyện shadowing</title>
+<title>Shadowing Practice</title>
 <meta name="description" content="Nghe câu mẫu tiếng Anh, đọc theo, trang tự chấm từng từ và tô đỏ chỗ chưa đúng. Cô chọn cấp độ và bài, tạo link riêng cho lớp; mỗi link xem điểm chỉ hiện điểm của đúng lần giao bài đó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
@@ -58,52 +58,58 @@ td.n{text-align:right}
 .hide{display:none!important}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:9}
 @media(prefers-reduced-motion:no-preference){.w{transition:background .25s,color .25s}}
+.badge{width:64px;height:64px;flex:none}.badge.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.tip{font-family:"Baloo 2",sans-serif;font-size:19px;line-height:1.3;font-weight:600;color:var(--teal)}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0)}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}.confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{top:105%;transform:rotate(720deg) translateX(40px)}}
+@media(prefers-reduced-motion:reduce){.badge.pop{animation:none}}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand"><img src="logo.png" alt="The Miracle" width="172" height="64"><h1>Luyện shadowing</h1></div><nav class="row" id="nav"><a href="./">Giao bài</a><a href="./#quantri">Quản trị</a></nav></div><div class="wave" aria-hidden="true"></div></header>
+<header><div class="top"><div class="brand"><img src="logo.png" alt="The Miracle" width="172" height="64"><h1>Shadowing Practice</h1></div><nav class="row" id="nav"><a href="./">Giao bài</a><a href="./#quantri">Quản trị</a></nav></div><div class="wave" aria-hidden="true"></div></header>
 <main>
-  <div id="inapp" class="note hide"><b>Em hãy mở trang này bằng Safari hoặc Chrome.</b> Trong Zalo, Messenger, Facebook… micro không hoạt động. Bấm nút <b>⋯</b> ở góc trên rồi chọn <b>Mở bằng trình duyệt</b>, hoặc sao chép link dán vào Safari/Chrome.<div class="row" style="margin-top:8px"><button id="copyLink">Sao chép link</button></div></div>
-  <div id="nosr" class="note hide">Trình duyệt này chưa hỗ trợ nhận giọng nói. Em hãy mở link bằng <b>Google Chrome</b> (Android, máy tính) hoặc <b>Safari</b> (iPhone, iPad).</div>
+  <div id="inapp" class="note hide"><b>Please open this page in Safari or Chrome.</b> The microphone does not work inside Zalo, Messenger or Facebook. Tap <b>⋯</b> at the top and choose <b>Open in browser</b>, or copy the link and paste it into Safari/Chrome.<div class="row" style="margin-top:8px"><button id="copyLink">Copy link</button></div></div>
+  <div id="nosr" class="note hide">This browser cannot listen to your voice. Please open the link in <b>Google Chrome</b> (Android, computer) or <b>Safari</b> (iPhone, iPad).</div>
 
   <!-- HỌC SINH -->
   <section id="student" class="hide">
     <div class="card" id="pick">
-      <h2>Chào em! Bắt đầu bài luyện</h2>
+      <h2>Hello! Let's practise</h2>
       <p class="mute" id="ctx"></p>
-      <label for="sname">Họ tên của em</label>
-      <input id="sname" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh">
-      <label for="lessonSel">Bài đọc</label>
-      <select id="lessonSel"><option>Đang tải bài…</option></select>
-      <div class="row" style="margin-top:16px"><button class="pri" id="startBtn">Bắt đầu</button><span class="mute" id="loadMsg"></span></div>
+      <label for="sname">Your full name</label>
+      <input id="sname" autocomplete="name" placeholder="e.g. Nguyen Minh Anh">
+      <label for="lessonSel">Reading</label>
+      <select id="lessonSel"><option>Loading…</option></select>
+      <div class="row" style="margin-top:16px"><button class="pri" id="startBtn">Start</button><span class="mute" id="loadMsg"></span></div>
     </div>
 
     <div class="card hide" id="practice">
       <div class="row" style="justify-content:space-between"><b id="lTitle"></b><span class="mute" id="who"></span></div>
       <div class="prog" id="prog"></div>
-      <div class="mute">Câu <span id="num"></span>. Nghe trước, rồi bấm Đọc và đọc to theo. Đọc hết câu rồi bấm Đọc xong để chấm.</div>
+      <div class="mute">Sentence <span id="num"></span>. Listen first, then tap Read and say it out loud. Tap Done when you finish.</div>
       <div class="sent" id="sent"></div>
       <div class="row">
-        <button id="listen">▶ Nghe</button>
-        <button id="slow">▶ Nghe chậm</button>
-        <button class="pri" id="recBtn">● Đọc</button>
+        <button id="listen">▶ Listen</button>
+        <button id="slow">▶ Slow</button>
+        <button class="pri" id="recBtn">● Read</button>
       </div>
-      <div class="row hide" id="voiceRow" style="margin-top:10px"><label for="voiceSel" style="margin:0">Giọng đọc mẫu</label><select id="voiceSel" style="width:auto;flex:1 1 200px"></select></div>
+      <div class="row hide" id="voiceRow" style="margin-top:10px"><label for="voiceSel" style="margin:0">Voice</label><select id="voiceSel" style="width:auto;flex:1 1 200px"></select></div>
       <p class="heard" id="heard"></p>
       <div class="res hide" id="res">
-        <div><p class="score" id="score"></p><span class="mute">điểm câu này</span></div>
-        <div class="mute" id="tip" style="flex:1 1 220px"></div>
+        <div id="badge" class="badge" aria-hidden="true"></div><div><p class="score" id="score"></p><span class="mute">points</span></div>
+        <div id="tip" class="tip" style="flex:1 1 220px"></div>
       </div>
       <div class="row" style="margin-top:18px;justify-content:space-between">
-        <button id="prev">← Câu trước</button>
-        <button id="next">Câu sau →</button>
+        <button id="prev">← Back</button>
+        <button id="next">Next →</button>
       </div>
     </div>
 
     <div class="card hide" id="finish">
-      <h2>Nộp bài</h2>
+      <h2>Hand in</h2>
       <p class="mute" id="sumTxt"></p>
-      <div class="row"><button class="pri" id="submit">Nộp bài cho cô</button><button id="again">Luyện lại từ đầu</button></div>
+      <div class="row"><button class="pri" id="submit">Send to my teacher</button><button id="again">Start again</button></div>
     </div>
   </section>
 
@@ -172,7 +178,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 7 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 8 · The Miracle</p>
 
 <script>
 {
@@ -237,7 +243,7 @@ if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged 
 $('voiceSel').onchange = () => { voice = voices.find(v => v.name === $('voiceSel').value) || voice; ls.set('sh_voice', voice ? voice.name : ''); say('Hello! This is how I sound.'); };
 // Đọc từng câu nhỏ một, nghỉ ngắn giữa các câu, để giữ ngữ điệu tự nhiên
 function say(text, rate = 0.95) {
-  if (!('speechSynthesis' in window)) return toast('Máy này không phát được giọng đọc');
+  if (!('speechSynthesis' in window)) return toast('This device cannot play the voice');
   speechSynthesis.cancel();
   const parts = text.match(/[^.!?;]+[.!?;]*["”’)]*\s*/g) || [text];
   parts.map(t => t.trim()).filter(Boolean).forEach(t => { const u = new SpeechSynthesisUtterance(t); u.lang = voice ? voice.lang : 'en-US'; u.rate = rate; u.pitch = 1; if (voice) u.voice = voice; speechSynthesis.speak(u); });
@@ -248,26 +254,26 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(UA);
 const INAPP = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly|MicroMessenger|; wv\)/i.test(UA) || (IOS && !/Safari\//.test(UA));
 if (INAPP) $('inapp').classList.remove('hide'); else if (!SR) $('nosr').classList.remove('hide');
-$('copyLink').onclick = () => navigator.clipboard.writeText(location.href.split('#')[0]).then(() => toast('Đã sao chép link'), () => toast('Em giữ ngón tay trên thanh địa chỉ để sao chép'));
-const MIC_HELP = INAPP ? 'Micro bị chặn trong ứng dụng này. Em mở link bằng Safari hoặc Chrome nhé' : IOS ? 'Em cần cho phép micro: vào Cài đặt > Safari > Micro, chọn Cho phép, rồi tải lại trang' : 'Em cần cho phép micro: bấm biểu tượng bên trái thanh địa chỉ, bật Micro, rồi tải lại trang';
+$('copyLink').onclick = () => navigator.clipboard.writeText(location.href.split('#')[0]).then(() => toast('Link copied'), () => toast('Press and hold the address bar to copy'));
+const MIC_HELP = INAPP ? 'The microphone is blocked here. Please open the link in Safari or Chrome' : IOS ? 'Please allow the microphone: Settings > Safari > Microphone > Allow, then reload the page' : 'Please allow the microphone: tap the icon left of the address bar, turn on Microphone, then reload';
 let lessons = [], L = null, cur = 0, best = [], last = null, rec = null, listening = false;
 $('sname').value = ls.get('sh_name', '');
 
 async function loadLessons() {
-  $('loadMsg').textContent = 'Đang tải bài…'; $('startBtn').disabled = true;
+  $('loadMsg').textContent = 'Loading…'; $('startBtn').disabled = true;
   try {
     const d = await api.get({ action: 'assignment', id: G }); if (!d.ok) throw new Error(d.error);
-    if (!d.lesson) throw new Error('Bài đọc này đã bị xoá, em báo cô nhé');
+    if (!d.lesson) throw new Error('This reading was removed. Please tell your teacher');
     d.lesson.sentences = mergeShort(d.lesson.sentences); lessons = [d.lesson]; L = null;
-    $('ctx').textContent = `Lớp ${d.assignment.cls} · ${lvName(d.assignment.level)}`;
+    $('ctx').textContent = `Class ${d.assignment.cls} · ${lvName(d.assignment.level)}`;
     $('lessonSel').innerHTML = `<option value="${esc(d.lesson.id)}">${esc(d.lesson.title)}</option>`; $('lessonSel').disabled = true;
     $('loadMsg').textContent = ''; $('startBtn').disabled = false;
-  } catch (e) { $('loadMsg').textContent = 'Không mở được bài: ' + (e.message || 'kiểm tra mạng rồi tải lại trang'); }
+  } catch (e) { $('loadMsg').textContent = 'Cannot open the reading: ' + (/[à-ỹđ]/i.test(e.message || '') ? 'please check the link with your teacher' : (e.message || 'check your internet and reload')); }
 }
 
 $('startBtn').onclick = () => {
-  const name = $('sname').value.trim(); if (!name) { $('sname').focus(); return toast('Em nhập họ tên trước nhé'); }
-  L = lessons.find(l => l.id === $('lessonSel').value); if (!L) return toast('Chưa có bài để luyện');
+  const name = $('sname').value.trim(); if (!name) { $('sname').focus(); return toast('Please type your name first'); }
+  L = lessons.find(l => l.id === $('lessonSel').value); if (!L) return toast('No reading yet');
   ls.set('sh_name', name); best = L.sentences.map(() => null); cur = 0;
   $('lTitle').textContent = L.title; $('who').textContent = name;
   $('pick').classList.add('hide'); $('practice').classList.remove('hide'); $('finish').classList.remove('hide');
@@ -279,18 +285,40 @@ function show() {
   $('voiceRow').classList.toggle('hide', voices.length < 2 || hasAudio(L.id, cur, L.sentences[cur]));
   const s = L.sentences[cur], b = best[cur];
   $('num').textContent = `${cur + 1}/${L.sentences.length}`;
-  $('prog').innerHTML = L.sentences.map((_, k) => `<button class="dot${k === cur ? ' cur' : ''}${best[k] ? (best[k].score >= 80 ? ' good' : ' low') : ''}" data-k="${k}" aria-label="Câu ${k + 1}">${k + 1}</button>`).join('');
+  $('prog').innerHTML = L.sentences.map((_, k) => `<button class="dot${k === cur ? ' cur' : ''}${best[k] ? (best[k].score >= 80 ? ' good' : ' low') : ''}" data-k="${k}" aria-label="Sentence ${k + 1}">${k + 1}</button>`).join('');
   paint(s, b ? b.ok : null);
-  $('heard').textContent = b ? 'Em đọc: “' + b.heard + '”' : '';
+  $('heard').textContent = b ? 'You said: “' + b.heard + '”' : '';
   $('res').classList.toggle('hide', !b);
-  if (b) { $('score').textContent = b.score; $('tip').textContent = tipFor(b); }
-  $('prev').disabled = cur === 0; $('next').className = b ? 'pri' : ''; if (!listening) recUI('idle'); $('next').textContent = cur === L.sentences.length - 1 ? 'Xong →' : 'Câu sau →';
+  if (b) { $('score').textContent = b.score; feedback(b, false); }
+  $('prev').disabled = cur === 0; $('next').className = b ? 'pri' : ''; if (!listening) recUI('idle'); $('next').textContent = cur === L.sentences.length - 1 ? 'Finish →' : 'Next →';
   summary();
 }
 function paint(s, ok) {
-  $('sent').innerHTML = words(s).map((w, k) => `<span class="w${ok ? (ok[k] ? ' ok' : ' bad') : ''}" data-w="${esc(w)}"${ok && !ok[k] ? ' title="Bấm để nghe từ này"' : ''}>${esc(w)}</span>`).join('');
+  $('sent').innerHTML = words(s).map((w, k) => `<span class="w${ok ? (ok[k] ? ' ok' : ' bad') : ''}" data-w="${esc(w)}"${ok && !ok[k] ? ' title="Tap to hear this word"' : ''}>${esc(w)}</span>`).join('');
 }
-const tipFor = b => b.score === 100 ? 'Tuyệt vời! Em đọc đúng hết các từ.' : b.score >= 80 ? 'Tốt lắm! Bấm vào từ màu đỏ để nghe lại, rồi đọc thêm lần nữa.' : 'Em nghe lại câu mẫu (thử Nghe chậm), bấm vào từ đỏ để nghe từng từ, rồi đọc lại nhé.';
+const STAR = '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M32 4l8.6 17.5 19.4 2.8-14 13.6 3.3 19.3L32 48.1 14.7 57.2 18 37.9 4 24.3l19.4-2.8z" fill="#ffb600" stroke="#e59a00" stroke-width="2" stroke-linejoin="round"/><circle cx="25" cy="31" r="3" fill="#3a2800"/><circle cx="39" cy="31" r="3" fill="#3a2800"/><path d="M25 39q7 6 14 0" stroke="#3a2800" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="21" cy="37" r="2.5" fill="#ff8fa3"/><circle cx="43" cy="37" r="2.5" fill="#ff8fa3"/></svg>';
+const SMILE = '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="27" fill="#3cc7cc" stroke="#008b90" stroke-width="3"/><circle cx="23" cy="27" r="3.5" fill="#06393b"/><circle cx="41" cy="27" r="3.5" fill="#06393b"/><path d="M20 38q12 12 24 0" stroke="#06393b" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="17" cy="36" r="3" fill="#ff8fa3"/><circle cx="47" cy="36" r="3" fill="#ff8fa3"/></svg>';
+const HEART = '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M32 56S6 40 6 22a13 13 0 0 1 26-3 13 13 0 0 1 26 3c0 18-26 34-26 34z" fill="#ff7a93" stroke="#e0546f" stroke-width="2.5"/><circle cx="24" cy="26" r="3" fill="#4a1020"/><circle cx="40" cy="26" r="3" fill="#4a1020"/><path d="M26 34q6 5 12 0" stroke="#4a1020" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const FEEDBACK = [
+  [100, STAR, 'Perfect! You read every word correctly. You are a superstar!'],
+  [90, STAR, 'Amazing! Almost perfect. Tap the red word and try once more!'],
+  [80, SMILE, 'Great job! You are doing really well!'],
+  [65, SMILE, 'Good work! Listen again and you can do even better.'],
+  [40, HEART, 'Nice try! Tap the red words to hear them, then read again.'],
+  [0, HEART, "Don't give up! Tap Slow, listen carefully and try again. You can do it!"]
+];
+function feedback(b, fresh) {
+  const [, icon, msg] = FEEDBACK.find(f => b.score >= f[0]);
+  $('tip').textContent = msg;
+  const bd = $('badge'); bd.innerHTML = icon; bd.classList.remove('pop'); void bd.offsetWidth; if (fresh) bd.classList.add('pop');
+  if (fresh && b.score === 100) confetti();
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti'; const cols = ['#ffb600', '#008b90', '#ff7a93', '#3cc7cc', '#8bd450'];
+  for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % cols.length]; p.style.animationDelay = Math.random() * 0.5 + 's'; p.style.animationDuration = 1.6 + Math.random() * 1.4 + 's'; p.style.transform = `rotate(${Math.random() * 360}deg)`; box.appendChild(p); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 3600);
+}
 
 $('prog').onclick = e => { const k = e.target.closest('.dot')?.dataset.k; if (k != null) { stopRec(); cur = +k; show(); } };
 $('sent').onclick = e => { const w = e.target.closest('.w.bad'); if (w) say(w.dataset.w, 0.8); };
@@ -320,9 +348,9 @@ $('next').onclick = () => { stopRec(); if (cur < L.sentences.length - 1) { cur++
 let session = 0, acc = '', sess = '', wantStop = false, startedAt = 0, finished = false, stopTimer = null;
 const recUI = s => {
   const b = $('recBtn');
-  if (s === 'listen') { b.className = 'rec'; b.textContent = '■ Đọc xong, chấm điểm'; b.disabled = false; }
-  else if (s === 'busy') { b.className = 'rec'; b.textContent = 'Đang chấm…'; b.disabled = true; }
-  else { b.className = 'pri'; b.textContent = best[cur] ? '● Đọc lại' : '● Đọc'; b.disabled = false; }
+  if (s === 'listen') { b.className = 'rec'; b.textContent = '■ Done'; b.disabled = false; }
+  else if (s === 'busy') { b.className = 'rec'; b.textContent = 'Checking…'; b.disabled = true; }
+  else { b.className = 'pri'; b.textContent = best[cur] ? '● Read again' : '● Read'; b.disabled = false; }
 };
 function stopRec() { // rời câu khi đang đọc: huỷ, không chấm
   if (!listening) return;
@@ -337,7 +365,7 @@ function startSession(id) {
     if (id !== session) return;
     sess = Array.from(e.results).map(x => x[0].transcript).join(' ');
     const t = (acc + ' ' + sess).trim();
-    $('heard').textContent = t ? 'Em đọc: “' + t + '”' : 'Đang nghe… em cứ đọc hết câu rồi bấm Đọc xong.';
+    $('heard').textContent = t ? 'You said: “' + t + '”' : 'Listening… read the whole sentence, then tap Done.';
   };
   r.onerror = e => {
     if (id !== session) return;
@@ -356,15 +384,15 @@ function finish(id) {
   finished = true; listening = false; clearTimeout(stopTimer);
   const k = cur, target = L.sentences[k], heard = (acc + ' ' + sess).trim();
   recUI('idle');
-  if (!heard) { $('heard').textContent = 'Chưa nghe được tiếng em. Em bấm Đọc và đọc to hơn nhé, hoặc chuyển sang câu sau.'; return; }
+  if (!heard) { $('heard').textContent = 'I could not hear you. Tap Read and speak a bit louder, or go to the next sentence.'; return; }
   const top = { ...align(target, heard), heard };
   if (!best[k] || top.score >= best[k].score) best[k] = top;
-  show(); paint(target, top.ok); $('heard').textContent = 'Em đọc: “' + heard + '”';
-  $('score').textContent = top.score; $('tip').textContent = tipFor(top); $('res').classList.remove('hide');
-  if (best[k] !== top) $('tip').textContent += ` (Điểm cao nhất của em ở câu này: ${best[k].score})`;
+  show(); paint(target, top.ok); $('heard').textContent = 'You said: “' + heard + '”';
+  $('score').textContent = top.score; feedback(top, true); $('res').classList.remove('hide');
+  if (best[k] !== top) $('tip').append(` (Your best: ${best[k].score})`);
 }
 $('recBtn').onclick = () => {
-  if (!SR) return toast(INAPP ? MIC_HELP : 'Hãy mở bằng Chrome hoặc Safari để đọc');
+  if (!SR) return toast(INAPP ? MIC_HELP : 'Please open this page in Chrome or Safari');
   if (listening) { // em bấm Đọc xong
     const id = session; wantStop = true; recUI('busy');
     try { rec.stop(); } catch { finish(id); }
@@ -373,26 +401,26 @@ $('recBtn').onclick = () => {
   }
   try { speechSynthesis.cancel(); } catch {} if (player) { player.pause(); player = null; }
   const id = ++session; acc = ''; sess = ''; wantStop = false; finished = false; startedAt = Date.now(); listening = true;
-  recUI('listen'); $('heard').textContent = 'Đang nghe… em cứ đọc hết câu rồi bấm Đọc xong.';
-  try { startSession(id); } catch { session++; listening = false; recUI('idle'); toast('Không bật được micro, em thử lại nhé'); }
+  recUI('listen'); $('heard').textContent = 'Listening… read the whole sentence, then tap Done.';
+  try { startSession(id); } catch { session++; listening = false; recUI('idle'); toast('Cannot turn on the microphone. Please try again'); }
 };
 
 function summary() {
   const done = best.filter(Boolean), avg = done.length ? Math.round(done.reduce((s, b) => s + b.score, 0) / done.length) : 0;
-  $('sumTxt').textContent = done.length === best.length ? `Em đã đọc đủ ${best.length} câu, điểm trung bình ${avg}. Bài nộp sẽ lấy điểm cao nhất của mỗi câu.` : `Em đã đọc ${done.length}/${best.length} câu. Em có thể nộp luôn, câu chưa đọc sẽ tính 0 điểm, hoặc quay lại đọc thêm.`;
-  if (!$('submit').textContent.startsWith('Đã nộp')) { $('submit').disabled = !done.length; $('submit').textContent = 'Nộp bài cho cô'; }
+  $('sumTxt').textContent = done.length === best.length ? `You read all ${best.length} sentences. Average: ${avg} points. Your best try for each sentence will be sent.` : `You have read ${done.length}/${best.length} sentences. You can send it now (sentences not read get 0), or go back and read more.`;
+  if (!$('submit').textContent.startsWith('Sent')) { $('submit').disabled = !done.length; $('submit').textContent = 'Send to my teacher'; }
 }
 $('submit').onclick = async () => {
-  $('submit').disabled = true; $('submit').textContent = 'Đang nộp…';
+  $('submit').disabled = true; $('submit').textContent = 'Sending…';
   stopRec();
   const items = best.map((b, k) => b ? ({ idx: k, sentence: L.sentences[k], heard: b.heard, score: b.score, wrong: words(L.sentences[k]).filter((_, i) => !b.ok[i]).join(', ') }) : ({ idx: k, sentence: L.sentences[k], heard: '(chưa đọc)', score: 0, wrong: '' }));
   try {
     const d = await api.post({ action: 'submit', gid: G, student: $('sname').value.trim(), items });
     if (!d.ok) throw new Error(d.error);
-    $('sumTxt').textContent = 'Đã nộp bài thành công. Cô đã nhận được kết quả của em!'; $('submit').textContent = 'Đã nộp ✓';
-  } catch (err) { toast('Chưa nộp được: ' + (err.message || 'lỗi mạng') + '. Thử lại nhé'); $('submit').disabled = false; $('submit').textContent = 'Nộp bài cho cô'; }
+    $('sumTxt').textContent = 'Sent! Your teacher has your results. Well done!'; $('submit').textContent = 'Sent ✓';
+  } catch (err) { toast('Not sent yet. Please check your internet and try again'); $('submit').disabled = false; $('submit').textContent = 'Send to my teacher'; }
 };
-$('again').onclick = () => { stopRec(); $('practice').classList.add('hide'); $('finish').classList.add('hide'); $('pick').classList.remove('hide'); $('submit').textContent = 'Nộp bài cho cô'; loadLessons(); };
+$('again').onclick = () => { stopRec(); $('practice').classList.add('hide'); $('finish').classList.add('hide'); $('pick').classList.remove('hide'); $('submit').textContent = 'Send to my teacher'; loadLessons(); };
 
 // ---------- Cấp độ ----------
 const CAMBRIDGE = ['Pre-starters', 'Starters', 'Movers', 'Flyers', 'KET', 'PET'];
