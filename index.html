@@ -34,6 +34,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
 textarea{min-height:170px;font-family:Lexend,sans-serif}
 button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+a.btn{display:inline-flex;align-items:center;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;text-decoration:none}a.btn.pri{background:var(--teal);color:light-dark(#fff,#062022)}
 button.pri{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#062022)}
 button.pri:hover{filter:brightness(1.07)}#lvBtns button.pri{background:var(--acc);border-color:var(--acc);color:#3a2800}
 button.rec{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -73,7 +74,10 @@ td.n{text-align:right}
 <body>
 <header><div class="top"><div class="brand"><img src="logo.png" alt="The Miracle" width="172" height="64"><h1>Shadowing Practice</h1></div><nav class="row" id="nav"><a href="./">Giao bài</a><a href="./#quantri">Quản trị</a></nav></div><div class="wave" aria-hidden="true"></div></header>
 <main>
-  <div id="inapp" class="note hide"><b>Please open this page in Safari or Chrome.</b> The microphone does not work inside Zalo, Messenger or Facebook. Tap <b>⋯</b> at the top and choose <b>Open in browser</b>, or copy the link and paste it into Safari/Chrome.<div class="row" style="margin-top:8px"><button id="copyLink">Copy link</button></div></div>
+  <div id="inapp" class="note hide"><b>Please open this page in Chrome or Safari.</b> <span id="inappWhy">The microphone may not work inside Zalo, Messenger or Facebook.</span>
+    <div class="row" style="margin-top:8px"><a id="openChrome" class="btn pri hide" href="#">Open in Chrome</a><button id="copyLink">Copy link</button></div>
+    <div id="inappIos" class="mute hide" style="margin-top:6px">iPhone: tap <b>⋯</b> at the top right, then <b>Open in browser</b>. Or tap <b>Copy link</b> and paste it into Safari.</div>
+  </div>
   <div id="nosr" class="note hide">This browser cannot listen to your voice. Please open the link in <b>Google Chrome</b> (Android, computer) or <b>Safari</b> (iPhone, iPad).</div>
 
   <!-- HỌC SINH -->
@@ -182,7 +186,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Version 11 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 12 · The Miracle</p>
 
 <script>
 {
@@ -331,7 +335,16 @@ function say(text, rate = 0.95) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(UA);
 const INAPP = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly|MicroMessenger|; wv\)/i.test(UA) || (IOS && !/Safari\//.test(UA));
-if (INAPP) $('inapp').classList.remove('hide'); else if (!SR) $('nosr').classList.remove('hide');
+// Zalo/Messenger: trình duyệt bên trong app thường không cho nhận giọng nói -> mở sang Chrome/Safari
+const CHROME_INTENT = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
+if (INAPP) {
+  $('inapp').classList.remove('hide');
+  if (ANDROID) {
+    $('openChrome').href = CHROME_INTENT; $('openChrome').classList.remove('hide');
+    if (G && !sessionStorage.getItem('sh_jump')) { sessionStorage.setItem('sh_jump', '1'); setTimeout(() => { location.href = CHROME_INTENT; }, 300); } // tự chuyển sang Chrome một lần
+  }
+  if (IOS) $('inappIos').classList.remove('hide');
+} else if (!SR) $('nosr').classList.remove('hide');
 $('copyLink').onclick = () => navigator.clipboard.writeText(location.href.split('#')[0]).then(() => toast('Link copied'), () => toast('Press and hold the address bar to copy'));
 const MIC_HELP = INAPP ? 'The microphone is blocked here. Please open the link in Safari or Chrome' : IOS ? 'Please allow the microphone: Settings > Safari > Microphone > Allow, then reload the page' : 'Please allow the microphone: tap the icon left of the address bar, turn on Microphone, then reload';
 let lessons = [], L = null, cur = 0, best = [], last = null, rec = null, listening = false;
