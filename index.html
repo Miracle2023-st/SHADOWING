@@ -178,7 +178,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Version 8 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 9 · The Miracle</p>
 
 <script>
 {
@@ -198,9 +198,44 @@ const api = {
 };
 const Q = new URLSearchParams(location.search), G = (Q.get('g') || '').trim();
 
-// ---------- So khớp từng từ ----------
-const NUM = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
-const norm = w => { w = w.toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9']/g, '').replace(/'/g, ''); return /^\d+$/.test(w) && +w <= 20 ? NUM[+w] : w; };
+// ---------- So khớp từng từ (công bằng cho chính tả Anh/Mỹ, từ viết tắt, số, từ đồng âm) ----------
+const NUM = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const numWord = n => n < 20 ? NUM[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? NUM[n % 10] : '') : n < 1000 ? NUM[Math.floor(n / 100)] + 'hundred' + (n % 100 ? numWord(n % 100) : '') : String(n);
+const ORD = {'1st':'first','2nd':'second','3rd':'third','4th':'fourth','5th':'fifth','6th':'sixth','7th':'seventh','8th':'eighth','9th':'ninth','10th':'tenth','11th':'eleventh','12th':'twelfth','20th':'twentieth','21st':'twentyfirst','30th':'thirtieth','31st':'thirtyfirst'};
+// Chính tả Anh -> Mỹ (máy nghe thường trả về kiểu Mỹ)
+const UKUS = {colour:'color',favourite:'favorite',favour:'favor',flavour:'flavor',neighbour:'neighbor',behaviour:'behavior',honour:'honor',humour:'humor',harbour:'harbor',labour:'labor',rumour:'rumor',odour:'odor',armour:'armor',savoury:'savory',grey:'gray',centre:'center',theatre:'theater',metre:'meter',litre:'liter',fibre:'fiber',programme:'program',aeroplane:'airplane',tyre:'tire',pyjamas:'pajamas',jewellery:'jewelry',maths:'math',mum:'mom',mummy:'mommy',doughnut:'donut',practise:'practice',travelling:'traveling',travelled:'traveled',traveller:'traveler',cancelled:'canceled',organise:'organize',organised:'organized',realise:'realize',recognise:'recognize',apologise:'apologize',favourites:'favorites',colours:'colors',coloured:'colored',colourful:'colorful',colouring:'coloring',neighbours:'neighbors',greys:'grays',centres:'centers',okay:'ok',hurray:'hooray',hurrah:'hooray',goodbye:'bye',learnt:'learned',spelt:'spelled',dreamt:'dreamed',tshirt:'tshirt',teeshirt:'tshirt',yoyo:'yoyo'};
+// Từ đồng âm: máy có thể ghi chữ khác nhưng em đọc đúng âm
+const HOMO = [['two','to','too'],['four','for','fore'],['one','won'],['eight','ate'],['see','sea'],['bye','by','buy'],['no','know'],['sun','son'],['there','their'],['here','hear'],['where','wear'],['right','write'],['new','knew'],['blue','blew'],['meet','meat'],['pear','pair'],['tail','tale'],['week','weak'],['wood','would'],['hole','whole'],['our','hour'],['flower','flour'],['night','knight'],['bee','be'],['deer','dear'],['road','rode'],['sail','sale'],['i','eye'],['bear','bare'],['hair','hare'],['plane','plain'],['tea','tee'],['piece','peace'],['some','sum'],['nose','knows'],['great','grate'],['way','weigh'],['which','witch'],['weather','whether'],['board','bored'],['not','knot'],['made','maid'],['paws','pause'],['toe','tow'],['break','brake'],['tire','tyre'],['ring','wring'],['roll','role'],['jeans','genes'],['aunt','ant'],['so','sew'],['hi','high'],['wait','weight'],['male','mail'],['heel','heal'],['steel','steal'],['stair','stare'],['in','inn'],['cent','sent','scent'],['fair','fare'],['ok','okay']];
+const HOMO_MAP = {}; HOMO.forEach(g => g.forEach(w => { HOMO_MAP[w] = g[0]; }));
+// Từ viết tắt -> dạng đầy đủ (áp dụng cho cả câu mẫu và câu em đọc)
+const CONTR = {"i'm":['i','am'],"you're":['you','are'],"we're":['we','are'],"they're":['they','are'],"i've":['i','have'],"you've":['you','have'],"we've":['we','have'],"they've":['they','have'],"i'll":['i','will'],"you'll":['you','will'],"he'll":['he','will'],"she'll":['she','will'],"we'll":['we','will'],"they'll":['they','will'],"it'll":['it','will'],"i'd":['i','would'],"you'd":['you','would'],"he'd":['he','would'],"she'd":['she','would'],"we'd":['we','would'],"they'd":['they','would'],"can't":['can','not'],"cannot":['can','not'],"won't":['will','not'],"shan't":['shall','not']};
+const NOAPOS = {im:"i'm",ive:"i've",youre:"you're",theyre:"they're",weve:"we've",youve:"you've",theyve:"they've",dont:"don't",doesnt:"doesn't",didnt:"didn't",isnt:"isn't",arent:"aren't",wasnt:"wasn't",werent:"weren't",havent:"haven't",hasnt:"hasn't",cant:"can't",couldnt:"couldn't",wouldnt:"wouldn't",shouldnt:"shouldn't",mustnt:"mustn't"};
+function canon(w) { // một chữ -> khóa so khớp
+  w = w.toLowerCase();
+  if (ORD[w]) w = ORD[w];
+  w = w.replace(/[^a-z0-9]/g, '');
+  if (/^\d+$/.test(w)) w = numWord(+w);
+  w = UKUS[w] || w.replace(/^(col|favo|flav|neighb|behavi|hon|hum|harb|lab|rum|od|arm|savo)our/, '$1or').replace(/^grey/, 'gray');
+  return HOMO_MAP[w] || w;
+}
+// Tách một chữ hiển thị thành các đơn vị so khớp
+function units(raw) {
+  let w = raw.toLowerCase().replace(/[’‘`´]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '').replace(/^'+|'+$/g, '');
+  if (!w) return [];
+  const tm = w.match(/^(\d{1,2}):(\d\d)$/); if (tm) return [canon(tm[1]), tm[2] === '00' ? 'oclock' : canon(String(+tm[2]))];
+  if (NOAPOS[w]) w = NOAPOS[w];
+  if (CONTR[w]) return CONTR[w].map(canon);
+  let m = w.match(/^(.+)n't$/); if (m) return [canon(m[1]), 'not'];
+  if (w === "let's") return ['lets'];
+  if (w.includes('-') && w.split('-').every(p => /^\d+$/.test(p))) return w.split('-').map(canon); // 6-7
+  if (w.includes('-')) return [canon(w.split('-').map(p => /^\d+$/.test(p) ? numWord(+p) : p).join(''))]; // two-story = 2-story, forty-five = 45
+  return [canon(w)];
+}
+// Ghép 2 đơn vị thành 1 (what + is = what's, ice + cream = icecream, let + us = let's)
+const join2 = (x, y) => (y === 'is' || y === 'has') ? canon(x + 's') : (x === 'let' && y === 'us') ? 'lets' : canon(x + y);
+function soundex(s) { s = s.replace(/[^a-z]/g, ''); if (!s) return ''; const c = {b:1,f:1,p:1,v:1,c:2,g:2,j:2,k:2,q:2,s:2,x:2,z:2,d:3,t:3,l:4,m:5,n:5,r:6}; let out = s[0], last = c[s[0]] || 0; for (const ch of s.slice(1)) { const d = c[ch] || 0; if (d && d !== last) out += d; if (!'hw'.includes(ch)) last = d; } return (out + '000').slice(0, 4); }
+const nameKey = s => { s = s.replace(/^ph/, 'f').replace(/^[cq]/, 'k').replace(/^wr/, 'r').replace(/^kn/, 'n'); return soundex(s); }; // Kate = Cate, Lucy = Lucie
 const words = s => s.split(/\s+/).filter(Boolean);
 // Dòng chỉ có 1 chữ (như "Hello!") được ghép vào câu sau (hoặc câu trước nếu là dòng cuối) để đọc một lần
 function mergeShort(lines) {
@@ -210,15 +245,33 @@ function mergeShort(lines) {
   return out;
 }
 function align(target, heard) {
-  const a = words(target).map(norm), b = words(heard).map(norm).filter(Boolean);
-  const n = a.length, m = b.length, dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
-    dp[i][j] = a[i] && a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-  const ok = new Array(n).fill(false); let i = 0, j = 0;
-  while (i < n && j < m) { if (a[i] && a[i] === b[j]) { ok[i] = true; i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
-  a.forEach((x, k) => { if (!x) ok[k] = true; }); // dấu câu đứng riêng
-  const total = a.filter(Boolean).length || 1;
-  return { ok, score: Math.round(100 * ok.filter((v, k) => v && a[k]).length / total) };
+  const disp = words(target), A = [];
+  disp.forEach((w, d) => {
+    const name = /^[A-Z][a-z]/.test(w) && d > 0 && !/[.!?:]$/.test(disp[d - 1]); // tên riêng giữa câu
+    units(w).forEach(k => A.push({ k, d, name }));
+  });
+  const B = words(heard).flatMap(units).filter(Boolean);
+  const n = A.length, m = B.length;
+  const eq = (a, b) => a.k === b || (a.name && b.length > 1 && nameKey(a.k) === nameKey(b));
+  // dp[i][j] = số đơn vị khớp nhiều nhất từ A[i..], B[j..]
+  const dp = Array.from({ length: n + 2 }, () => new Array(m + 2).fill(0)), how = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    let best = dp[i + 1][j], h = 1;                       // bỏ chữ mẫu
+    if (dp[i][j + 1] > best) { best = dp[i][j + 1]; h = 2; } // bỏ chữ thừa
+    if (eq(A[i], B[j]) && 1 + dp[i + 1][j + 1] > best) { best = 1 + dp[i + 1][j + 1]; h = 3; }
+    if (j + 1 < m && A[i].k === join2(B[j], B[j + 1]) && 1 + dp[i + 1][j + 2] > best) { best = 1 + dp[i + 1][j + 2]; h = 4; }
+    if (i + 1 < n && join2(A[i].k, A[i + 1].k) === B[j] && 2 + dp[i + 2][j + 1] > best) { best = 2 + dp[i + 2][j + 1]; h = 5; }
+    dp[i][j] = best; how[i][j] = h;
+  }
+  const hit = new Array(n).fill(false); let i = 0, j = 0;
+  while (i < n && j < m) { const h = how[i][j];
+    if (h === 1) i++; else if (h === 2) j++;
+    else if (h === 3) { hit[i] = true; i++; j++; } else if (h === 4) { hit[i] = true; i++; j += 2; } else { hit[i] = hit[i + 1] = true; i += 2; j++; } }
+  A.forEach((a, x) => { if (a.k === 'oclock') hit[x] = true; }); // 7:00 = 7 o'clock = 7
+  const has = disp.map((_, d) => A.some(a => a.d === d));
+  const ok = disp.map((_, d) => !has[d] || A.every((a, x) => a.d !== d || hit[x]));
+  const total = has.filter(Boolean).length || 1;
+  return { ok, score: Math.round(100 * ok.filter((v, d) => v && has[d]).length / total) };
 }
 
 // ---------- Giọng đọc mẫu ----------
