@@ -1,56 +1,341 @@
 {
-"b2637f37ff": 6,
-"b2637f3800": 5,
-"b2637f3801": 6,
-"b2637f3802": 5,
-"b2637f3803": 5,
-"b2637f3804": 7,
-"b2637f3805": 6,
-"b2637f3806": 5,
-"b2637f3807": 4,
-"b2637f3808": 4,
-"b2637f3809": 4,
-"b2637f380a": 5,
-"b2637f380b": 5,
-"b2637f380c": 5,
-"b2637f380d": 5,
-"b2637f380e": 4,
-"b2637f380f": 4,
-"b2637f3810": 4,
-"b2637f3811": 5,
-"b2637f3812": 5,
-"b2637f3813": 4,
-"b2637f3814": 4,
-"b2637f3815": 3,
-"b2637f3816": 4,
-"b2637f3817": 6,
-"b2637f3818": 4,
-"b2637f3819": 4,
-"b2637f381a": 3,
-"b2637f381b": 3,
-"b2637f381c": 4,
-"b2637f381d": 5,
-"b2637f381e": 3,
-"b2637f381f": 3,
-"b2637f3820": 3,
-"b2637f3821": 3,
-"b2637f3822": 4,
-"b2637f3823": 5,
-"b2637f3824": 5,
-"b2637f3825": 3,
-"b2637f3826": 3,
-"b2637f3827": 3,
-"b2637f3828": 4,
-"b2637f3829": 5,
-"b2637f382a": 5,
-"b2637f382b": 5,
-"b2637f382c": 4,
-"b2637f382d": 3,
-"b2637f382e": 4,
-"bmxif6bsq": 3,
-"bmxii70ti": 7,
-"bmxii8a2s": 6,
-"bmxii926v": 5,
-"bmxii9q0g": 1,
-"bmxiia9lq": 1
+"b2637f37ff": [
+"This is my family.",
+"This is my dad.",
+"This is my mom.",
+"This is my sister.",
+"I have a dog.",
+"I love my family."
+],
+"b2637f3800": [
+"Hello! There are four people in my family: my dad, my mom, my brother, and me.",
+"My dad is tall and my mom is very nice.",
+"My best friend is Lucy.",
+"She is eight years old.",
+"We play together at school every day."
+],
+"b2637f3801": [
+"I live with my parents and my younger sister in a small family.",
+"My father is a doctor and my mother is a teacher.",
+"At the weekend, we often go to the park together.",
+"My best friend is Ben.",
+"He has short black hair and big eyes.",
+"He is very funny and we always play badminton after school."
+],
+"b2637f3802": [
+"There are five people in my family, including my grandmother.",
+"My parents are quite busy during the week, so we always have a big family dinner on Sunday evenings.",
+"Besides my family, I spend a lot of time with my best friend, Anna.",
+"We have known each other since primary school.",
+"She is kind, clever, and always helps me when I have difficult homework."
+],
+"b2637f3803": [
+"I come from a close-knit family of four.",
+"My parents both work in an office, and my older brother is studying at university.",
+"Even though we have different schedules, we always try to talk about our day during dinner.",
+"I also have a great group of friends at school, especially my best friend Jack.",
+"We share the same hobbies, like playing video games and riding bikes, so we rarely get bored when we hang out."
+],
+"b2637f3804": [
+"I have a very supportive family, and we get along really well.",
+"There are four of us at home—my parents, my younger sister, and me.",
+"Although my sister and I occasionally argue over small things, we are actually very close and always look out for each other.",
+"Outside of family, my friends play a huge role in my life.",
+"My closest friend is Emma, whom I met three years ago in an English club.",
+"What I appreciate most about her is that she is a great listener and always gives me honest advice whenever I feel stressed.",
+"We usually catch up at a local café on weekends to share stories and relax."
+],
+"b2637f3805": [
+"This is my house.",
+"It is big.",
+"This is the living room.",
+"This is my bedroom.",
+"I have a blue bed.",
+"I like my room."
+],
+"b2637f3806": [
+"I live in a house with my family.",
+"There is a living room, a kitchen, two bedrooms, and a bathroom.",
+"My bedroom is next to the living room.",
+"In my bedroom, there is a bed, a desk, and many toys.",
+"I like my house very much."
+],
+"b2637f3807": [
+"My family lives in a nice house on a quiet street.",
+"Downstairs, there is a big living room with a sofa and a television, and a clean kitchen.",
+"Upstairs, there are three bedrooms.",
+"My favorite place is my bedroom because I can read books and listen to music quietly there."
+],
+"b2637f3808": [
+"I live in a modern apartment on the fifth floor of a tall building in the city.",
+"It has a bright living room, a kitchen, two bathrooms, and three bedrooms.",
+"There is also a small balcony where my mom grows many colorful flowers.",
+"From the balcony, we can see the park across the street."
+],
+"b2637f3809": [
+"My house is located in a peaceful neighborhood not far from the city center.",
+"It's a two-story house with a small garden in front.",
+"My favorite room is definitely my bedroom because it's cozy and decorated with posters of my favorite bands.",
+"I have a large desk near the window, which gets plenty of natural light when I study."
+],
+"b2637f380a": [
+"I live in a comfortable semi-detached house in a quiet residential area.",
+"It's spacious enough for my family, featuring a bright open-plan living area, a well-equipped kitchen, and three bedrooms upstairs.",
+"There's also a small backyard where we occasionally have barbecues on weekends.",
+"Personally, my bedroom is my favorite spot in the house because it gives me privacy and a peaceful atmosphere to study or unwind.",
+"If I could change one thing about my home, I'd probably add a small study room so everyone could work without any distractions."
+],
+"b2637f380b": [
+"I like apples.",
+"I like bananas.",
+"I eat rice and chicken.",
+"I drink milk.",
+"I don't like fish. Yummy!"
+],
+"b2637f380c": [
+"My favorite food is pizza and chicken.",
+"For breakfast, I eat bread and eggs.",
+"For lunch, I eat rice, meat, and vegetables.",
+"My favorite drink is orange juice.",
+"I like ice cream, too!"
+],
+"b2637f380d": [
+"I love eating healthy food every day.",
+"In the morning, I usually have noodles or bread with a glass of milk.",
+"At school, I eat lunch with my friends.",
+"My favorite meal is dinner because my mom cooks delicious soup and fried chicken.",
+"On weekends, we sometimes eat ice cream together."
+],
+"b2637f380e": [
+"I enjoy trying different kinds of food, especially Vietnamese dishes.",
+"My all-time favorite meal is beef noodle soup because it is warm and tasty.",
+"I usually eat lots of fruit and vegetables to stay healthy, so I try not to eat too much fast food or candy.",
+"Sometimes, I help my mom prepare dinner in the kitchen."
+],
+"b2637f380f": [
+"I'm quite keen on traditional home-cooked food, especially the dishes my grandmother makes.",
+"During the week, I usually eat simple meals like rice, grilled chicken, and steamed vegetables.",
+"At weekends, my family occasionally eats out at a local restaurant.",
+"I prefer fresh fruit juice over fizzy drinks because it's much healthier."
+],
+"b2637f3810": [
+"I consider myself a bit of a food lover, though I try to maintain a balanced diet.",
+"On weekdays, I mostly eat home-cooked meals with plenty of fresh vegetables, lean meat, and rice, as they are nutritious and keep me energized throughout the day.",
+"However, on weekends, I enjoy treating myself by eating out with friends or trying international cuisines like Japanese or Italian food.",
+"Lately, I've been trying to cut down on sugary snacks and fast food because I want to stay fit and improve my overall health."
+],
+"b2637f3811": [
+"I go to school.",
+"My school is big.",
+"I have a bag.",
+"I have a pencil and a book.",
+"I like my teacher."
+],
+"b2637f3812": [
+"My school is big and yellow.",
+"I go to school from Monday to Friday.",
+"In my classroom, there are twenty desks and chairs.",
+"I like English and Art.",
+"My teacher is very nice and happy."
+],
+"b2637f3813": [
+"I study at a primary school near my house.",
+"There are thirty students in my class.",
+"We study many subjects like Math, English, Science, and Music.",
+"My favorite subject is English because I love singing English songs and playing games with my classmates."
+],
+"b2637f3814": [
+"My school is quite large with a big playground and a modern library.",
+"Lessons start at half past seven and finish at four o'clock.",
+"My favorite subject is Science because we often do interesting experiments in the lab.",
+"After classes, I usually stay at school for an hour to play sports with my friends."
+],
+"b2637f3815": [
+"I'm currently a secondary school student, and I really enjoy my school life.",
+"The campus has great facilities, including a large library and a computer room.",
+"My favorite subject is English because it helps me communicate with people from different countries, whereas I find History a bit difficult to remember."
+],
+"b2637f3816": [
+"I attend a local high school which has a very friendly and encouraging learning environment.",
+"Although the workload can be quite heavy at times, especially before exams, I really enjoy most of my classes.",
+"My favorite subject is definitely English because our teacher uses interactive activities that make the lessons engaging, and I know it will be essential for my future career.",
+"After school, I often join the debate club, which has helped me become much more confident when speaking in front of others."
+],
+"b2637f3817": [
+"I like football.",
+"I can swim.",
+"I can ride a bike.",
+"I draw pictures.",
+"I sing songs.",
+"It is fun!"
+],
+"b2637f3818": [
+"In my free time, I like playing football and drawing pictures.",
+"I can swim, too!",
+"After school, I play with my toys or watch TV.",
+"On Sundays, I ride my bike in the park."
+],
+"b2637f3819": [
+"When I have free time, I love playing sports and reading comic books.",
+"Every afternoon, I play badminton with my brother in front of our house.",
+"On Saturday mornings, I go to the swimming pool with my dad.",
+"Swimming makes me feel very strong and happy."
+],
+"b2637f381a": [
+"I have several hobbies that keep me busy in my free time.",
+"My favorite sport is basketball, and I practice with my school team twice a week.",
+"When the weather is rainy, I prefer staying indoors to play chess with my father or draw cartoons in my sketchbook."
+],
+"b2637f381b": [
+"In my free time, I enjoy a mix of indoor and outdoor activities.",
+"On weekdays, after finishing my homework, I usually relax by listening to pop music or watching funny videos online.",
+"At weekends, I prefer being active, so I often go cycling or play football with my friends at the local sports center."
+],
+"b2637f381c": [
+"Whenever I have spare time, I try to balance physical activities with relaxing hobbies.",
+"I'm really keen on playing badminton because it's a fast-paced sport that keeps me fit and relieves stress after a long day of studying.",
+"On the other hand, when I'm in the mood for something quieter, I love reading mystery novels or learning how to play simple melodies on the guitar.",
+"Having different hobbies not only makes my weekends more enjoyable but also helps me stay creative and motivated."
+],
+"b2637f381d": [
+"I wear a T-shirt.",
+"I wear blue jeans.",
+"I have red shoes.",
+"I have a yellow hat.",
+"Look at me!"
+],
+"b2637f381e": [
+"Today, I am wearing a white T-shirt, blue trousers, and black shoes.",
+"My favorite clothes are my red dress and my pink hat.",
+"On Sundays, I go to the shop with my mom to buy new toys and clothes."
+],
+"b2637f381f": [
+"At school, I always wear a uniform with a white shirt and dark blue trousers.",
+"At home, I like wearing comfortable clothes like T-shirts and shorts.",
+"Once a month, my family goes to the supermarket to buy food, books, and new clothes."
+],
+"b2637f3820": [
+"I prefer wearing casual and comfortable clothes, especially jeans, sneakers, and a light jacket when it's cool.",
+"Last weekend, I went to a big shopping center with my mother to buy a new backpack and a pair of trainers for school.",
+"We also stopped at a bookstore to get some storybooks."
+],
+"b2637f3821": [
+"I'm not really into expensive fashion, so I usually choose simple, comfortable clothes like hoodies and jeans.",
+"When I need new clothes, I prefer going to a shopping mall because I can try things on before buying them.",
+"Sometimes, I also look for good deals online with my older sister."
+],
+"b2637f3822": [
+"When it comes to clothing, comfort and practicality are my top priorities rather than following the latest fashion trends.",
+"Most days, I wear casual outfits such as a plain T-shirt, jeans, and sneakers, except when I have to wear my school uniform.",
+"As for shopping, I enjoy browsing around shopping centers with friends on weekends to compare prices and check out new arrivals.",
+"However, for everyday items like books or electronics, I find online shopping much more convenient and time-saving."
+],
+"b2637f3823": [
+"It is sunny today.",
+"It is hot.",
+"I like sunny days.",
+"Sometimes it is rainy.",
+"I have a red umbrella."
+],
+"b2637f3824": [
+"Look outside!",
+"Today is sunny and warm.",
+"I like sunny days because I can play in the park.",
+"When it is rainy, I stay at home and watch TV.",
+"My favorite season is summer."
+],
+"b2637f3825": [
+"There are four seasons in a year: spring, summer, autumn, and winter.",
+"My favorite season is summer because it is hot and sunny, and we have a long holiday.",
+"I don't like rainy days because I cannot ride my bike outside."
+],
+"b2637f3826": [
+"The weather in my hometown changes a lot during the year.",
+"Spring is warm and full of beautiful flowers, while summer is quite hot and sunny.",
+"My favorite season is autumn because the weather is cool and windy, which is perfect for flying kites or having a picnic in the park."
+],
+"b2637f3827": [
+"In my country, the weather is mostly warm and tropical, though we do have a rainy season.",
+"Personally, I prefer cool and dry weather because it's much easier to do outdoor activities.",
+"When it rains heavily, traffic gets terrible, so I usually stay indoors and read a book."
+],
+"b2637f3828": [
+"Living in a tropical climate means the weather can be quite unpredictable, especially during the rainy season when sudden downpours are common.",
+"Personally, my favorite time of year is autumn because the temperature drops slightly and there is a pleasant, cool breeze.",
+"Nice weather always puts me in a good mood and encourages me to spend more time outdoors, whether it's going for a jog or meeting friends.",
+"In contrast, extremely hot and humid days often make me feel tired and less productive."
+],
+"b2637f3829": [
+"I go by car.",
+"I go to the beach.",
+"I see the sea.",
+"I swim in the water.",
+"I am happy!"
+],
+"b2637f382a": [
+"In the summer, I go to the beach with my family.",
+"We go by car.",
+"At the beach, I swim in the sea and eat ice cream.",
+"I take many photos.",
+"It is a great holiday!"
+],
+"b2637f382b": [
+"Last summer, my family went to the mountains for our holiday.",
+"We went there by bus.",
+"The weather was cool and nice.",
+"We visited a big flower garden and took lots of pictures.",
+"I bought a small gift for my best friend."
+],
+"b2637f382c": [
+"I love traveling to new places with my family during the school holidays.",
+"Last year, we flew to an island and stayed in a hotel near the beach.",
+"Every morning, we swam in the clear blue water and ate delicious seafood.",
+"Next summer, we are going to go camping in the mountains."
+],
+"b2637f382d": [
+"Traveling is one of my favorite things to do when I have a long holiday.",
+"Usually, my family travels by car or plane to visit famous cities or coastal towns.",
+"Last summer, we spent four days by the sea, where we went sightseeing, tried local street food, and relaxed on the beach."
+],
+"b2637f382e": [
+"I really enjoy traveling because it allows me to explore new cultures, try different cuisines, and take a break from my daily routine.",
+"Whenever we have a long holiday, my family loves going to coastal destinations or peaceful mountain towns.",
+"One of my most memorable trips was visiting an old town by the river last summer, where we stayed in a charming homestay and explored the ancient streets by bicycle at night.",
+"In the future, I hope to travel abroad to practice my English and experience life in another country."
+],
+"bmxif6bsq": [
+"On a typical weekday, my daily routine starts pretty early. I usually wake up around 6:30 a.m., get out of bed, and brush my teeth before having a quick breakfast with my family. After that, I pack my bag and head to school or work by around 7:30 a.m.",
+"My mornings are usually quite busy with classes or meetings, and I have lunch around noon. In the afternoon, I try to stay focused so I don't have too much work left over for the evening. When I get home at around 5:30 p.m., I take a short break to relax—sometimes I go for a walk or listen to music to clear my head.",
+"Dinner is usually at 7:00 p.m., and afterward I spend an hour or two studying, checking messages, or preparing for the next day. Before going to sleep around 10:30 p.m., I like to read a few pages of a book or watch a short video to wind down. On weekends, my routine is much more relaxed because I wake up later and spend time on my hobbies."
+],
+"bmxii70ti": [
+"I wake up.",
+"I wash my face.",
+"I eat breakfast with my mom.",
+"I go to school.",
+"I play with my friends.",
+"I eat dinner.",
+"I go to bed."
+],
+"bmxii8a2s": [
+"Hello! My name is Tom.",
+"In the morning, I get up and brush my teeth.",
+"I eat bread and drink milk for breakfast.",
+"Then, I go to school with my dad.",
+"In the afternoon, I play football with my friends.",
+"In the evening, I eat dinner and go to bed."
+],
+"bmxii926v": [
+"In the morning, I get up at seven o'clock and have breakfast.",
+"Then I walk to school with my brother.",
+"At school, we learn English and draw pictures.",
+"In the afternoon, I come home and do my homework.",
+"In the evening, I watch TV with my family and go to sleep at nine o'clock."
+],
+"bmxii9q0g": [
+"I usually wake up at half past six on school days. After I get dressed, I have a quick breakfast and catch the school bus. During the day, I study different subjects at school and have lunch in the school dining room. When I get home in the afternoon, I sometimes ride my bike or read a comic book. After dinner, I pack my school bag for the next day and go to bed at about nine thirty."
+],
+"bmxiia9lq": [
+"On weekdays, my day usually begins around seven o'clock. I get up, have a shower, and eat breakfast before leaving for school at seven forty-five. My classes finish at around four o'clock in the afternoon. When I get home, I have a snack, rest for a little while, and then spend an hour doing my homework. In the evening, we have dinner together, and I often listen to music or chat with my family before going to bed at ten. At weekends, I get up later and have more free time to go out with friends."
+]
 }

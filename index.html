@@ -172,7 +172,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 6 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 7 · The Miracle</p>
 
 <script>
 {
@@ -231,7 +231,7 @@ function pickVoice() {
   voice = voices.find(v => v.name === saved) || voices[0] || null;
   $('voiceSel').innerHTML = voices.map(v => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))} (${esc(v.lang)})</option>`).join('');
   if (voice) $('voiceSel').value = voice.name;
-  $('voiceRow').classList.toggle('hide', voices.length < 2 || !!(L && AUDIO[L.id]));
+  $('voiceRow').classList.toggle('hide', voices.length < 2);
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 $('voiceSel').onchange = () => { voice = voices.find(v => v.name === $('voiceSel').value) || voice; ls.set('sh_voice', voice ? voice.name : ''); say('Hello! This is how I sound.'); };
@@ -276,7 +276,7 @@ $('startBtn').onclick = () => {
 
 function show() {
   if (player) { player.pause(); player = null; }
-  $('voiceRow').classList.toggle('hide', voices.length < 2 || !!AUDIO[L.id]);
+  $('voiceRow').classList.toggle('hide', voices.length < 2 || hasAudio(L.id, cur, L.sentences[cur]));
   const s = L.sentences[cur], b = best[cur];
   $('num').textContent = `${cur + 1}/${L.sentences.length}`;
   $('prog').innerHTML = L.sentences.map((_, k) => `<button class="dot${k === cur ? ' cur' : ''}${best[k] ? (best[k].score >= 80 ? ' good' : ' low') : ''}" data-k="${k}" aria-label="Câu ${k + 1}">${k + 1}</button>`).join('');
@@ -297,11 +297,14 @@ $('sent').onclick = e => { const w = e.target.closest('.w.bad'); if (w) say(w.da
 // Giọng đọc mẫu thu sẵn (Thomas – Luvvoice): audio/<id bài>/<số câu>.mp3, danh sách trong audio/index.json
 let AUDIO = {}, player = null;
 fetch('audio/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { AUDIO = j || {}; }).catch(() => {});
+// Chỉ dùng file thu sẵn khi chữ của câu vẫn giống lúc thu (bài bị sửa thì quay về giọng máy)
+const hasAudio = (id, k, text) => { const a = AUDIO[id]; return Array.isArray(a) && a[k] != null && norm2(a[k]) === norm2(text); };
+const norm2 = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function playModel(rate) {
-  const k = cur, n = AUDIO[L.id];
+  const k = cur;
   try { speechSynthesis.cancel(); } catch {}
   if (player) { player.pause(); player = null; }
-  if (n && k < n) {
+  if (hasAudio(L.id, k, L.sentences[k])) {
     player = new Audio(`audio/${encodeURIComponent(L.id)}/${k + 1}.mp3`);
     player.playbackRate = rate; player.preservesPitch = true;
     player.play().catch(() => say(L.sentences[k], rate * 0.95));
@@ -495,7 +498,7 @@ $('aPin').onkeydown = e => { if (e.key === 'Enter') $('aGo').click(); };
 $('aOut').onclick = () => { try { sessionStorage.removeItem('sh_apin'); } catch {} apin = ''; $('aPin').value = ''; $('aPanel').classList.add('hide'); $('aLogin').classList.remove('hide'); };
 function renderLessons() {
   const groups = [...LEVELS.map(l => [l, aData.lessons.filter(x => lvKey(x.level) === lvKey(l)).sort(byTitle)]), ['', aData.lessons.filter(x => !LEVELS.some(l => lvKey(l) === lvKey(x.level)))]].filter(g => g[1].length);
-  $('lessonList').innerHTML = groups.length ? groups.map(([lv, ls_]) => `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? esc(lv) : 'Chưa chọn cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b><div class="mute">Mã ${esc(l.id)}${AUDIO[l.id] ? ' · đã có giọng Thomas' : ''}</div></div><div class="row"><button data-tts="${esc(l.id)}">Chép chữ cho Luvvoice</button><button data-ed="${esc(l.id)}">Sửa</button><button data-del="${esc(l.id)}">Xoá</button></div></div>`).join('')).join('') : '<p class="mute">Kho chưa có bài nào.</p>';
+  $('lessonList').innerHTML = groups.length ? groups.map(([lv, ls_]) => `<h3 style="margin:14px 0 4px;font-size:16px">${lv ? esc(lv) : 'Chưa chọn cấp độ'}</h3>` + ls_.map(l => `<div class="lesson"><div><b>${esc(l.title)}</b><div class="mute">Mã ${esc(l.id)}${l.sentences.every((t, k) => hasAudio(l.id, k, t)) ? ' · đã có giọng Thomas' : ' · chưa có giọng Thomas'}</div></div><div class="row"><button data-tts="${esc(l.id)}">Chép chữ cho Luvvoice</button><button data-ed="${esc(l.id)}">Sửa</button><button data-del="${esc(l.id)}">Xoá</button></div></div>`).join('')).join('') : '<p class="mute">Kho chưa có bài nào.</p>';
 }
 function renderAssign() {
   const as = aData.assignments.slice().sort((a, b) => b.created.localeCompare(a.created));
