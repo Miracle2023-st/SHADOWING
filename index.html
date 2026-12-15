@@ -6,29 +6,32 @@
 <title>Luyện shadowing</title>
 <meta name="description" content="Nghe câu mẫu tiếng Anh, đọc theo, trang tự chấm từng từ và tô đỏ chỗ chưa đúng. Cô chọn cấp độ và bài, tạo link riêng cho lớp; mỗi link xem điểm chỉ hiện điểm của đúng lần giao bài đó.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, encouraging classroom tool for teenagers and their teacher
-   IDEA: a language-lab cassette card: one sentence at a time, listen, speak, see the marks
+/* VOICE: warm, playful classroom tool for The Miracle English centre
+   IDEA: a friendly practice card from the centre, in its own teal and flower-yellow
    PICTURE: the big sentence card itself, words lighting green or red after each try
-   COLOUR and TYPE: deep lab blue field, white card, green/red marks; Be Vietnam Pro + Lexend for sentences
-   LAYOUT: one centred column, header band, card, controls under it; teacher view is a wide table */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0c1222);--band:light-dark(#1b3fae,#13245e);--card:light-dark(#fff,#151d33);--ink:light-dark(#141a2b,#e9edf7);--mute:light-dark(#5b647a,#9aa4bd);--line:light-dark(#dfe4ef,#27304a);--ok:light-dark(#127a3c,#4ad17f);--okbg:light-dark(#e3f6ea,#123522);--bad:light-dark(#c62828,#ff6b6b);--badbg:light-dark(#fde7e7,#3d1517);--acc:light-dark(#ffb81c,#ffc94d)}
+   COLOUR and TYPE: logo teal #008b90, flower yellow #ffb600, cream #fbf8f3; Baloo 2 headings, Be Vietnam Pro body, Lexend sentences
+   LAYOUT: logo header on cream, teal wave band, centred cards */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#0b1c1d);--band:light-dark(#008b90,#0b6f73);--teal:light-dark(#008b90,#3cc7cc);--tint:light-dark(#e3f4f4,#123334);--card:light-dark(#fff,#132a2b);--ink:light-dark(#173436,#e6f3f3);--mute:light-dark(#5d7476,#9db8b9);--line:light-dark(#dcebea,#24484a);--ok:light-dark(#127a3c,#4ad17f);--okbg:light-dark(#e3f6ea,#123522);--bad:light-dark(#c62828,#ff6b6b);--badbg:light-dark(#fde7e7,#3d1517);--acc:light-dark(#ffb600,#ffc94d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--band);color:#fff;padding:18px max(5vw,16px) 64px}
+header{background:var(--bg);padding:14px max(5vw,16px) 0}
 .top{max-width:860px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
-header a{color:#fff;opacity:.85;font-size:14px}
-main{max-width:860px;margin:-44px auto 40px;padding:0 max(3vw,12px)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 30px rgba(10,20,60,.10);margin-bottom:18px}
-h2{font-size:20px;margin:0 0 12px}
+.brand{display:flex;align-items:center;gap:14px}.brand img{height:clamp(44px,8vw,64px);width:auto;display:block}
+header h1{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:clamp(20px,3.4vw,28px);line-height:1;margin:0;color:var(--teal);padding-left:14px;border-left:3px solid var(--acc)}
+header nav a{color:var(--teal);font-weight:600;font-size:15px;text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--tint)}
+.wave{height:70px;margin:14px calc(-1 * max(5vw,16px)) 0;background:var(--band);-webkit-mask:radial-gradient(40px 22px at 50% 0,#0000 98%,#000) 0 0/80px 100% repeat-x;mask:radial-gradient(40px 22px at 50% 0,#0000 98%,#000) 0 0/80px 100% repeat-x;position:relative}
+main{max-width:860px;margin:-46px auto 40px;padding:0 max(3vw,12px);position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 12px 30px rgba(0,90,94,.12);margin-bottom:18px}
+h2{font-family:"Baloo 2",sans-serif;font-size:24px;line-height:1.15;margin:0 0 12px;color:var(--teal)}
 label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
-input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
 textarea{min-height:170px;font-family:Lexend,sans-serif}
 button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.pri{background:var(--band);border-color:var(--band);color:#fff}
+button.pri{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#062022)}
+button.pri:hover{filter:brightness(1.07)}#lvBtns button.pri{background:var(--acc);border-color:var(--acc);color:#3a2800}
 button.rec{background:var(--bad);border-color:var(--bad);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -37,7 +40,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .note{background:light-dark(#fff6dc,#2d260f);border:1px solid light-dark(#f2d98a,#5a4a17);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
 .prog{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}
 .dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;cursor:pointer;background:var(--card);color:var(--ink);padding:0;min-height:0}
-.dot.cur{border-color:var(--band)}.dot.good{background:var(--okbg);border-color:var(--ok)}.dot.low{background:var(--badbg);border-color:var(--bad)}
+.dot.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.dot.good{background:var(--okbg);border-color:var(--ok)}.dot.low{background:var(--badbg);border-color:var(--bad)}
 .sent{font-family:Lexend,sans-serif;font-size:clamp(22px,4.2vw,32px);line-height:1.45;margin:8px 0 18px;display:flex;flex-wrap:wrap;gap:4px 10px}
 .w{padding:0 4px;border-radius:6px;border-bottom:3px solid transparent}
 .w.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
@@ -58,7 +61,7 @@ td.n{text-align:right}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Luyện shadowing</h1><nav class="row" id="nav"><a href="./">Giao bài</a><a href="./#quantri">Quản trị</a></nav></div></header>
+<header><div class="top"><div class="brand"><img src="logo.png" alt="The Miracle" width="172" height="64"><h1>Luyện shadowing</h1></div><nav class="row" id="nav"><a href="./">Giao bài</a><a href="./#quantri">Quản trị</a></nav></div><div class="wave" aria-hidden="true"></div></header>
 <main>
   <div id="inapp" class="note hide"><b>Em hãy mở trang này bằng Safari hoặc Chrome.</b> Trong Zalo, Messenger, Facebook… micro không hoạt động. Bấm nút <b>⋯</b> ở góc trên rồi chọn <b>Mở bằng trình duyệt</b>, hoặc sao chép link dán vào Safari/Chrome.<div class="row" style="margin-top:8px"><button id="copyLink">Sao chép link</button></div></div>
   <div id="nosr" class="note hide">Trình duyệt này chưa hỗ trợ nhận giọng nói. Em hãy mở link bằng <b>Google Chrome</b> (Android, máy tính) hoặc <b>Safari</b> (iPhone, iPad).</div>
@@ -169,7 +172,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 4 (link giao bài)</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Phiên bản 5 · The Miracle</p>
 
 <script>
 {
