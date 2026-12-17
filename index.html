@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shadowing Practice</title>
 <meta name="description" content="Listen, read aloud and get a score for every word. Shadowing practice from The Miracle.">
@@ -61,6 +62,7 @@ td.n{text-align:right}
 .hi{background:var(--okbg);color:var(--ok)}.mid{background:light-dark(#fff3d6,#3a2f10);color:light-dark(#8a5a00,#ffc94d)}.lo{background:var(--badbg);color:var(--bad)}
 .lesson{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}.modal.hide{display:none}.modal .box{background:var(--card);border-radius:20px;padding:24px 22px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}.modal .big{font:700 56px/1 'Baloo 2',sans-serif;color:var(--teal);margin:8px 0 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:9}
 @media(prefers-reduced-motion:no-preference){.w{transition:background .25s,color .25s}}
 .badge{width:64px;height:64px;flex:none}.badge.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
@@ -73,6 +75,14 @@ td.n{text-align:right}
 </head>
 <body>
 <header><div class="top"><div class="brand"><img src="logo.png" alt="The Miracle" width="172" height="64"><h1>Shadowing Practice</h1></div><nav class="row" id="nav"><a href="./">Giao bài</a><a href="./#quantri">Quản trị</a></nav></div><div class="wave" aria-hidden="true"></div></header>
+<div id="sentModal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="smTitle"><div class="box">
+  <div style="font-size:44px">🎉</div>
+  <h2 id="smTitle" style="margin:6px 0">Homework sent!</h2>
+  <p class="mute" id="smLesson" style="margin:0"></p>
+  <p class="big" id="smScore"></p><p class="mute" style="margin:0 0 10px">points</p>
+  <p id="smDate" style="margin:0 0 16px"></p>
+  <button class="pri" id="smOk">OK</button>
+</div></div>
 <main>
   <div id="inapp" class="note hide"><b>Please open this page in Chrome or Safari.</b> <span id="inappWhy">The microphone may not work inside Zalo, Messenger or Facebook.</span>
     <div class="row" style="margin-top:8px"><a id="openChrome" class="btn pri hide" href="#">Open in Chrome</a><button id="copyLink">Copy link</button></div>
@@ -186,7 +196,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Version 13 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 14 · The Miracle</p>
 
 <script>
 {
@@ -281,7 +291,9 @@ function align(target, heard) {
   const HW = words(heard), B = [], BR = []; // BR: chữ gốc của từng đơn vị nghe được
   HW.forEach((w, r) => units(w).forEach(u => { if (u) { B.push(u); BR.push(r); } }));
   const n = A.length, m = B.length;
-  const eq = (a, b) => a.k === b || (a.name && b.length > 1 && nameKey(a.k) === nameKey(b));
+  const drill = disp.length <= 4 && disp.slice(0, -1).every(w => /,$/.test(w)); // dòng từ đơn: "Tan, tin."
+  const skel = x => x.replace(/[aeiouy]/g, '');
+  const eq = (a, b) => a.k === b || (drill && b.length > 1 && skel(a.k) && skel(a.k) === skel(b)) || (a.name && b.length > 1 && nameKey(a.k) === nameKey(b));
   // dp[i][j] = số đơn vị khớp nhiều nhất từ A[i..], B[j..]
   const dp = Array.from({ length: n + 2 }, () => new Array(m + 2).fill(0)), how = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
@@ -436,7 +448,7 @@ $('next').onclick = () => { stopRec(); if (cur < L.sentences.length - 1) { cur++
 
 // Ghi âm do học sinh điều khiển: chỉ chấm khi em bấm "Đọc xong". Nếu máy tự ngắt giữa chừng
 // (iPhone hay ngắt khi em ngừng để thở), trang tự nghe tiếp và nối chữ lại.
-let session = 0, acc = '', sess = '', wantStop = false, startedAt = 0, finished = false, stopTimer = null;
+let session = 0, acc = '', sess = '', accAlts = [], sessAlts = [], wantStop = false, startedAt = 0, finished = false, stopTimer = null;
 const recUI = s => {
   const b = $('recBtn');
   if (s === 'listen') { b.className = 'rec'; b.textContent = '■ Done'; b.disabled = false; }
@@ -451,10 +463,12 @@ function stopRec() { // rời câu khi đang đọc: huỷ, không chấm
 }
 function startSession(id) {
   if (id !== session) return;
-  const r = new SR(); rec = r; r.lang = 'en-US'; r.interimResults = true; r.continuous = !ANDROID; sess = '';
+  const r = new SR(); rec = r; r.lang = 'en-US'; r.interimResults = true; r.continuous = !ANDROID; sess = ''; sessAlts = []; r.maxAlternatives = 5;
+  try { if (window.SpeechRecognitionPhrase && 'phrases' in r) r.phrases = [...new Set(words(L.sentences[cur]).map(w => w.replace(/[^A-Za-z'-]/g, '')).filter(Boolean))].map(w => new SpeechRecognitionPhrase(w, 5)); } catch {}
   r.onresult = e => {
     if (id !== session) return;
     sess = Array.from(e.results).map(x => x[0].transcript).join(' ');
+    sessAlts = Array.from(e.results).filter(x => x.isFinal).map(x => Array.from(x).map(a => a.transcript));
     const t = (acc + ' ' + sess).trim();
     $('heard').textContent = t ? 'You said: “' + t + '”' : 'Listening… read the whole sentence, then tap Done.';
   };
@@ -464,11 +478,20 @@ function startSession(id) {
   };
   r.onend = () => {
     if (id !== session) return;
-    acc = (acc + ' ' + sess).trim(); sess = '';
+    acc = (acc + ' ' + sess).trim(); sess = ''; accAlts.push(...sessAlts); sessAlts = [];
     if (wantStop || Date.now() - startedAt > 180000) finish(id);
     else setTimeout(() => { if (id === session && listening && !wantStop) { try { startSession(id); } catch { finish(id); } } }, 120);
   };
   r.start();
+}
+// Máy nghe đưa ra nhiều cách hiểu cho mỗi đoạn: chọn cách khớp câu mẫu nhất
+function bestAlign(target, heard) {
+  const segs = [...accAlts, ...sessAlts].filter(a => a.length);
+  let best = align(target, heard);
+  if (!segs.length) return best;
+  const pick = segs.map(a => a[0]);
+  segs.forEach((alts, i) => alts.forEach(alt => { const t = pick.slice(); t[i] = alt; const r = align(target, t.join(' ')); if (r.score > best.score) { best = r; pick[i] = alt; } }));
+  return best;
 }
 function finish(id) {
   if (id !== session || finished) return;
@@ -476,7 +499,7 @@ function finish(id) {
   const k = cur, target = L.sentences[k], heard = (acc + ' ' + sess).trim();
   recUI('idle');
   if (!heard) { $('heard').textContent = 'I could not hear you. Tap Read and speak a bit louder, or go to the next sentence.'; return; }
-  const al = align(target, heard), top = { ok: al.ok, score: al.score, heard: al.said || heard };
+  const al = bestAlign(target, heard), top = { ok: al.ok, score: al.score, heard: al.said || heard };
   if (!best[k] || top.score >= best[k].score) best[k] = top;
   show(); paint(target, top.ok); $('heard').textContent = 'You said: “' + top.heard + '”';
   $('score').textContent = top.score; feedback(top, true); $('res').classList.remove('hide');
@@ -491,7 +514,7 @@ $('recBtn').onclick = () => {
     return;
   }
   try { speechSynthesis.cancel(); } catch {} if (player) { player.pause(); player = null; }
-  const id = ++session; acc = ''; sess = ''; wantStop = false; finished = false; startedAt = Date.now(); listening = true;
+  const id = ++session; acc = ''; sess = ''; accAlts = []; sessAlts = []; wantStop = false; finished = false; startedAt = Date.now(); listening = true;
   recUI('listen'); $('heard').textContent = 'Listening… read the whole sentence, then tap Done.';
   try { startSession(id); } catch { session++; listening = false; recUI('idle'); toast('Cannot turn on the microphone. Please try again'); }
 };
@@ -504,13 +527,18 @@ function summary() {
 $('submit').onclick = async () => {
   $('submit').disabled = true; $('submit').textContent = 'Sending…';
   stopRec();
-  const items = best.map((b, k) => b ? ({ idx: k, sentence: L.sentences[k], heard: b.heard, score: b.score, wrong: words(L.sentences[k]).filter((_, i) => !b.ok[i]).join(', ') }) : ({ idx: k, sentence: L.sentences[k], heard: '(chưa đọc)', score: 0, wrong: '' }));
+  const items = best.map((b, k) => b ? ({ idx: k, sentence: L.sentences[k], heard: b.heard, score: b.score, wrong: words(L.sentences[k]).filter((_, i) => !b.ok[i]).join(', ') }) : ({ idx: k, sentence: L.sentences[k], heard: '(not read)', score: 0, wrong: '' }));
   try {
     const d = await api.post({ action: 'submit', gid: G, student: $('sname').value.trim(), items });
     if (!d.ok) throw new Error(d.error);
     $('sumTxt').textContent = 'Sent! Your teacher has your results. Well done!'; $('submit').textContent = 'Sent ✓';
+    const total = Math.round(items.reduce((x, it) => x + it.score, 0) / (items.length || 1));
+    $('smLesson').textContent = L.title; $('smScore').textContent = total;
+    $('smDate').textContent = 'Sent on ' + new Date().toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    $('sentModal').classList.remove('hide'); $('smOk').focus();
   } catch (err) { toast('Not sent yet. Please check your internet and try again'); $('submit').disabled = false; $('submit').textContent = 'Send to my teacher'; }
 };
+$('smOk').onclick = () => $('sentModal').classList.add('hide');
 $('again').onclick = () => { stopRec(); $('practice').classList.add('hide'); $('finish').classList.add('hide'); $('pick').classList.remove('hide'); $('submit').textContent = 'Send to my teacher'; loadLessons(); };
 
 // ---------- Cấp độ ----------
