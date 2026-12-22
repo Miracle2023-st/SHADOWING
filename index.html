@@ -196,7 +196,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Version 14 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 15 · The Miracle</p>
 
 <script>
 {
@@ -309,6 +309,12 @@ function align(target, heard) {
     if (h === 1) i++; else if (h === 2) j++;
     else if (h === 3) { hit[i] = true; pairs.push([[i], [j]]); i++; j++; } else if (h === 4) { hit[i] = true; pairs.push([[i], [j, j + 1]]); i++; j += 2; } else { hit[i] = hit[i + 1] = true; pairs.push([[i, i + 1], [j]]); i += 2; j++; } }
   A.forEach((a, x) => { if (a.k === 'oclock') hit[x] = true; }); // 7:00 = 7 o'clock = 7
+  if (drill) { // dòng từ đơn: máy hay đoán thành từ khác ("camping" cho "pan pin"), nên so phụ âm theo thứ tự
+    const hs = skel(B.join('')); let pos = 0;
+    A.forEach((a, x) => { if (hit[x]) return; const k = skel(a.k); if (!k) return; let q = pos, ok2 = true;
+      for (const ch of k) { const f = hs.indexOf(ch, q); if (f < 0) { ok2 = false; break; } q = f + 1; }
+      if (ok2) { hit[x] = true; pos = q; } });
+  }
   const has = disp.map((_, d) => A.some(a => a.d === d));
   const ok = disp.map((_, d) => !has[d] || A.every((a, x) => a.d !== d || hit[x]));
   const total = has.filter(Boolean).length || 1;
@@ -467,7 +473,8 @@ function startSession(id) {
   try { if (window.SpeechRecognitionPhrase && 'phrases' in r) r.phrases = [...new Set(words(L.sentences[cur]).map(w => w.replace(/[^A-Za-z'-]/g, '')).filter(Boolean))].map(w => new SpeechRecognitionPhrase(w, 5)); } catch {}
   r.onresult = e => {
     if (id !== session) return;
-    sess = Array.from(e.results).map(x => x[0].transcript).join(' ');
+    const now = Array.from(e.results).map(x => x[0].transcript).join(' ').trim();
+    if (now || !sess) sess = now.length >= sess.length || Array.from(e.results).some(x => x.isFinal) ? (now || sess) : sess;
     sessAlts = Array.from(e.results).filter(x => x.isFinal).map(x => Array.from(x).map(a => a.transcript));
     const t = (acc + ' ' + sess).trim();
     $('heard').textContent = t ? 'You said: “' + t + '”' : 'Listening… read the whole sentence, then tap Done.';
@@ -510,7 +517,7 @@ $('recBtn').onclick = () => {
   if (listening) { // em bấm Đọc xong
     const id = session; wantStop = true; recUI('busy');
     try { rec.stop(); } catch { finish(id); }
-    stopTimer = setTimeout(() => finish(id), 1800); // phòng khi máy không báo kết thúc
+    stopTimer = setTimeout(() => finish(id), IOS ? 3500 : 2200); // phòng khi máy không báo kết thúc
     return;
   }
   try { speechSynthesis.cancel(); } catch {} if (player) { player.pause(); player = null; }
