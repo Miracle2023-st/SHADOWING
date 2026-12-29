@@ -196,7 +196,7 @@ td.n{text-align:right}
     </div>
   </section>
 </main>
-<p class="mute" style="text-align:center;margin:0 0 24px">Version 15 · The Miracle</p>
+<p class="mute" style="text-align:center;margin:0 0 24px">Version 16 · The Miracle</p>
 
 <script>
 {
@@ -469,7 +469,10 @@ function stopRec() { // rời câu khi đang đọc: huỷ, không chấm
 }
 function startSession(id) {
   if (id !== session) return;
-  const r = new SR(); rec = r; r.lang = 'en-US'; r.interimResults = true; r.continuous = !ANDROID; sess = ''; sessAlts = []; r.maxAlternatives = 5;
+  sess = ''; sessAlts = [];
+  if (rec && rec._id === id) { rec.start(); return; } // nghe tiếp bằng đúng bộ nghe cũ
+  const r = new SR(); rec = r; r._id = id; r.lang = 'en-US'; r.interimResults = true; r.continuous = !ANDROID; r.maxAlternatives = 5;
+  r.onstart = () => { if (id === session && !(acc + sess)) $('heard').textContent = 'Listening… speak now. Tap Done when you finish.'; };
   try { if (window.SpeechRecognitionPhrase && 'phrases' in r) r.phrases = [...new Set(words(L.sentences[cur]).map(w => w.replace(/[^A-Za-z'-]/g, '')).filter(Boolean))].map(w => new SpeechRecognitionPhrase(w, 5)); } catch {}
   r.onresult = e => {
     if (id !== session) return;
@@ -481,7 +484,10 @@ function startSession(id) {
   };
   r.onerror = e => {
     if (id !== session) return;
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { session++; listening = false; recUI('idle'); $('heard').textContent = ''; toast(MIC_HELP); }
+    const stopWith = msg => { session++; listening = false; clearTimeout(stopTimer); recUI('idle'); $('heard').textContent = msg; };
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopWith(''); toast(MIC_HELP); }
+    else if (e.error === 'audio-capture') stopWith('No microphone found. Please check the microphone, then tap Read again.');
+    else if (e.error === 'network' && !(acc + sess)) stopWith('The internet is too slow to check your voice. Please check Wi-Fi and tap Read again.');
   };
   r.onend = () => {
     if (id !== session) return;
@@ -505,7 +511,7 @@ function finish(id) {
   finished = true; listening = false; clearTimeout(stopTimer);
   const k = cur, target = L.sentences[k], heard = (acc + ' ' + sess).trim();
   recUI('idle');
-  if (!heard) { $('heard').textContent = 'I could not hear you. Tap Read and speak a bit louder, or go to the next sentence.'; return; }
+  if (!heard) { $('heard').textContent = 'I could not hear you this time. Tap Read, wait for "speak now", then read a bit louder.' + (best[k] ? ` Your best so far: ${best[k].score} points.` : ''); return; }
   const al = bestAlign(target, heard), top = { ok: al.ok, score: al.score, heard: al.said || heard };
   if (!best[k] || top.score >= best[k].score) best[k] = top;
   show(); paint(target, top.ok); $('heard').textContent = 'You said: “' + top.heard + '”';
@@ -522,14 +528,16 @@ $('recBtn').onclick = () => {
   }
   try { speechSynthesis.cancel(); } catch {} if (player) { player.pause(); player = null; }
   const id = ++session; acc = ''; sess = ''; accAlts = []; sessAlts = []; wantStop = false; finished = false; startedAt = Date.now(); listening = true;
-  recUI('listen'); $('heard').textContent = 'Listening… read the whole sentence, then tap Done.';
+  recUI('listen'); $('heard').textContent = 'Getting the microphone ready… wait a second, then read.';
   try { startSession(id); } catch { session++; listening = false; recUI('idle'); toast('Cannot turn on the microphone. Please try again'); }
 };
 
+let sentAt = '';
 function summary() {
   const done = best.filter(Boolean), avg = done.length ? Math.round(done.reduce((s, b) => s + b.score, 0) / done.length) : 0;
   $('sumTxt').textContent = done.length === best.length ? `You read all ${best.length} sentences. Average: ${avg} points. Your best try for each sentence will be sent.` : `You have read ${done.length}/${best.length} sentences. You can send it now (sentences not read get 0), or go back and read more.`;
-  if (!$('submit').textContent.startsWith('Sent')) { $('submit').disabled = !done.length; $('submit').textContent = 'Send to my teacher'; }
+  if (sentAt && JSON.stringify(best.map(b => b && b.score)) !== sentAt) { $('submit').disabled = false; $('submit').textContent = 'Send again'; }
+  else if (!sentAt) { $('submit').disabled = !done.length; $('submit').textContent = 'Send to my teacher'; }
 }
 $('submit').onclick = async () => {
   $('submit').disabled = true; $('submit').textContent = 'Sending…';
@@ -538,7 +546,8 @@ $('submit').onclick = async () => {
   try {
     const d = await api.post({ action: 'submit', gid: G, student: $('sname').value.trim(), items });
     if (!d.ok) throw new Error(d.error);
-    $('sumTxt').textContent = 'Sent! Your teacher has your results. Well done!'; $('submit').textContent = 'Sent ✓';
+    sentAt = JSON.stringify(best.map(b => b && b.score));
+    $('sumTxt').textContent = 'Sent! Your teacher has your results. Well done! If you read again and do better, you can send again.'; $('submit').textContent = 'Sent ✓';
     const total = Math.round(items.reduce((x, it) => x + it.score, 0) / (items.length || 1));
     $('smLesson').textContent = L.title; $('smScore').textContent = total;
     $('smDate').textContent = 'Sent on ' + new Date().toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -546,7 +555,7 @@ $('submit').onclick = async () => {
   } catch (err) { toast('Not sent yet. Please check your internet and try again'); $('submit').disabled = false; $('submit').textContent = 'Send to my teacher'; }
 };
 $('smOk').onclick = () => $('sentModal').classList.add('hide');
-$('again').onclick = () => { stopRec(); $('practice').classList.add('hide'); $('finish').classList.add('hide'); $('pick').classList.remove('hide'); $('submit').textContent = 'Send to my teacher'; loadLessons(); };
+$('again').onclick = () => { stopRec(); $('practice').classList.add('hide'); $('finish').classList.add('hide'); $('pick').classList.remove('hide'); $('submit').textContent = 'Send to my teacher'; sentAt = ''; loadLessons(); };
 
 // ---------- Cấp độ ----------
 const CAMBRIDGE = ['Pre-starters', 'Starters', 'Movers', 'Flyers', 'KET', 'PET'];
